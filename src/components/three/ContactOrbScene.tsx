@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float } from "@react-three/drei";
 import * as THREE from "three";
+import { useWebGLSupport } from "@/lib/webgl";
 
 function Orb() {
   const core = useRef<THREE.Mesh>(null);
@@ -82,6 +83,10 @@ function Orb() {
 }
 
 export default function ContactOrbScene({ className }: { className?: string }) {
+  const supported = useWebGLSupport();
+
+  if (!supported) return null;
+
   return (
     <div className={className}>
       <Canvas

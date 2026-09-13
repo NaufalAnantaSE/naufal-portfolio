@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
+import { useWebGLSupport } from "@/lib/webgl";
 
 function seededRandom(seed: number) {
   return () => {
@@ -191,6 +192,10 @@ export default function AboutAssetsScene({
 }: {
   className?: string;
 }) {
+  const supported = useWebGLSupport();
+
+  if (!supported) return null;
+
   return (
     <div className={className}>
       <Canvas

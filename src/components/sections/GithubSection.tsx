@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { GitFork, Star, Users, BookOpen } from "lucide-react";
 import { Github } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/Reveal";
@@ -101,7 +100,7 @@ export function GithubSection() {
         <div className="glass mt-6 rounded-2xl p-6">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-sm font-semibold uppercase tracking-widest text-neutral-400">
-              Contribution Activity (Real GitHub Data)
+              Contribution Activity
             </h3>
             <span className="text-xs text-neutral-400">
               <strong className="text-white">{githubData?.total?.lastYear ?? 278}</strong> contributions in the last year

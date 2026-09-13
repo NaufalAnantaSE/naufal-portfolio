@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, RoundedBox, Cylinder, Sphere, Line } from "@react-three/drei";
 import * as THREE from "three";
+import { useWebGLSupport } from "@/lib/webgl";
 
 function seededRandom(seed: number) {
   return () => {
@@ -228,6 +229,10 @@ function ParallaxRig({ children }: { children: React.ReactNode }) {
 }
 
 export default function HeroScene() {
+  const supported = useWebGLSupport();
+
+  if (!supported) return null;
+
   return (
     <Canvas
       camera={{ position: [0, 0, 7.5], fov: 55 }}

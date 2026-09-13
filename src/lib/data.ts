@@ -157,7 +157,7 @@ export const timeline = [
 export const socials = {
   email: "mailto:anantanaufal250@gmail.com",
   github: "https://github.com/NaufalAnantaSE",
-  linkedin: "https://www.linkedin.com/in/naufalananta",
+  linkedin: "https://www.linkedin.com/in/naufal-ananta04/",
   instagram: "https://www.instagram.com/naufal_ananta_",
   cv: "https://drive.google.com/file/d/1kBkJSzYI52xX73r9ETeRrCDW5wNvKul7/view?usp=drive_link",
 };

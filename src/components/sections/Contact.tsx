@@ -17,7 +17,7 @@ const links = [
   { icon: FileText, label: "Resume / CV", value: "Curriculum Vitae", href: socials.cv },
   { icon: Mail, label: "Email", value: "anantanaufal250@gmail.com", href: socials.email },
   { icon: Github, label: "GitHub", value: "@NaufalAnantaSE", href: socials.github },
-  { icon: Linkedin, label: "LinkedIn", value: "in/naufalananta", href: socials.linkedin },
+  { icon: Linkedin, label: "LinkedIn", value: "in/naufal-ananta04", href: socials.linkedin },
   { icon: Instagram, label: "Instagram", value: "@naufal_ananta_", href: socials.instagram },
 ];
 

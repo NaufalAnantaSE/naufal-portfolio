@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial } from "@react-three/drei";
 import * as THREE from "three";
+import { useWebGLSupport } from "@/lib/webgl";
 
 function seededRandom(seed: number) {
   return () => {
@@ -84,16 +85,20 @@ function Dust({ count = 500 }: { count?: number }) {
 }
 
 export default function BackgroundField() {
+  const supported = useWebGLSupport();
+
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
-      <Canvas
-        camera={{ position: [0, 0, 10], fov: 60 }}
-        dpr={[1, 1.5]}
-        gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
-      >
-        <StarField />
-        <Dust />
-      </Canvas>
+      {supported && (
+        <Canvas
+          camera={{ position: [0, 0, 10], fov: 60 }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+        >
+          <StarField />
+          <Dust />
+        </Canvas>
+      )}
       {/* Glowing blobs */}
       <div className="absolute -left-40 top-1/4 h-[500px] w-[500px] rounded-full bg-violet-700/15 blur-[140px] animate-pulse-glow" />
       <div className="absolute -right-40 top-2/3 h-[450px] w-[450px] rounded-full bg-blue-700/15 blur-[140px] animate-pulse-glow" style={{ animationDelay: "1.5s" }} />

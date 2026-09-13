@@ -5,6 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { techStack, categories } from "@/lib/data";
+import { useWebGLSupport } from "@/lib/webgl";
 
 function TechSphere({
   position,
@@ -133,6 +134,10 @@ export default function TechSphereScene({
   category: string;
   className?: string;
 }) {
+  const supported = useWebGLSupport();
+
+  if (!supported) return null;
+
   return (
     <div className={className}>
       <Canvas
