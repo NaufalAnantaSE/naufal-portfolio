@@ -14,10 +14,10 @@ const AboutAssetsScene = dynamic(
 
 const traits = [
   { label: "Software Engineer", color: "text-violet-300 border-violet-500/30 bg-violet-600/10" },
-  { label: "Backend Specialist", color: "text-blue-300 border-blue-500/30 bg-blue-600/10" },
-  { label: "AI Builder", color: "text-orange-300 border-orange-500/30 bg-orange-600/10" },
-  { label: "Cloud Enthusiast", color: "text-cyan-300 border-cyan-500/30 bg-cyan-600/10" },
-  { label: "Open Source Contributor", color: "text-emerald-300 border-emerald-500/30 bg-emerald-600/10" },
+  { label: "IEEE Xplore Author", color: "text-amber-300 border-amber-500/30 bg-amber-600/10" },
+  { label: "Backend & Microservices", color: "text-blue-300 border-blue-500/30 bg-blue-600/10" },
+  { label: "Full-Stack Builder", color: "text-emerald-300 border-emerald-500/30 bg-emerald-600/10" },
+  { label: "Cloud & DevOps", color: "text-cyan-300 border-cyan-500/30 bg-cyan-600/10" },
 ];
 
 export function About() {
@@ -46,10 +46,18 @@ export function About() {
               automated cloud infrastructure.
             </p>
             <p className="mt-4 text-lg font-light leading-relaxed text-neutral-400">
-              From executing 144 K6 microservice benchmarks on AWS EC2, to
-              architecting multi-role POS &amp; accrual accounting platforms,
-              EMVCo dynamic QRIS gateways, and encrypted multi-tenant FastAPI
-              engines — I ship resilient software backed by empirical metrics.
+              As a first-author researcher published in{" "}
+              <a
+                href={socials.ieee}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-violet-300 underline decoration-violet-500/40 underline-offset-4 transition-colors hover:text-white"
+              >
+                IEEE Xplore (10th ICITISEE 2026)
+              </a>
+              , I executed 144 K6 microservice benchmarks on AWS EC2 — and apply
+              that same engineering rigor to multi-role POS &amp; accrual
+              accounting platforms and EMVCo dynamic QRIS payment gateways.
             </p>
           </Reveal>
 
@@ -71,7 +79,7 @@ export function About() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-violet-600/20 border border-violet-500/40 px-5 py-2.5 text-sm font-semibold text-violet-300 transition-all hover:bg-violet-600 hover:text-white"
               >
-                <span>Download CV — English (PDF)</span>
+                <span>Download CV — EN (PDF)</span>
                 <span aria-hidden="true">&rarr;</span>
               </a>
               <a
@@ -82,6 +90,15 @@ export function About() {
               >
                 <span>CV Bahasa Indonesia (PDF)</span>
                 <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a
+                href={socials.ieee}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/30 px-5 py-2.5 text-sm font-medium text-amber-300 transition-all hover:bg-amber-500/20 hover:text-white"
+              >
+                <span>IEEE Xplore Paper</span>
+                <span aria-hidden="true">&nearr;</span>
               </a>
             </div>
           </Reveal>

@@ -7,6 +7,7 @@ export type Project = {
   metrics: { label: string; value: string }[];
   repo: string;
   demo?: string;
+  demoLabel?: string;
   accent: string; // gradient stops
   year: string;
 };
@@ -26,38 +27,25 @@ export const projects: Project[] = [
     ],
     repo: "https://github.com/NaufalAnantaSE/londri-fe-admn",
     demo: "https://londri-fe-admn.vercel.app",
+    demoLabel: "Live Demo",
     accent: "from-pink-500 via-rose-500 to-orange-400",
-    year: "2026",
-  },
-  {
-    id: "big-short-agentic",
-    title: "Big Short Agentic",
-    subtitle: "Multi-Tenant Market Scanner & Encrypted Execution Engine",
-    description:
-      "Multi-tenant automated market analysis and futures execution platform engineered in Python FastAPI with isolated worker orchestration, a mobile-first Vue 3 webview, strict Admin vs. Trader RBAC, Fernet AES encrypted credential storage, and multi-agent LLM risk evaluation.",
-    tech: ["Python", "FastAPI", "Vue 3", "SQLite", "Fernet AES", "LLM Agents", "TailwindCSS"],
-    metrics: [
-      { label: "GitHub Stars", value: "33★" },
-      { label: "Key Vault", value: "Fernet AES" },
-      { label: "Isolation", value: "Multi-Tenant" },
-    ],
-    repo: "https://github.com/NaufalAnantaSE/big-short-agentic",
-    accent: "from-amber-500 via-orange-500 to-rose-500",
     year: "2026",
   },
   {
     id: "rest-vs-grpc",
     title: "REST vs gRPC Benchmark",
-    subtitle: "AWS EC2 Microservice Load-Testing & HTTP/2 HoL Study",
+    subtitle: "IEEE Xplore Published AWS EC2 Microservice Study",
     description:
-      "Empirical NestJS microservice benchmark executing 144 automated K6 load-testing iterations across 1 KB–1 MB payloads and 50–200 VUs on AWS EC2 with Prometheus & Grafana. Proved up to 45.9% higher gRPC throughput while uncovering a 100 KB HTTP/2 TCP Head-of-Line Blocking tipping point (Accepted for external publication, 2026).",
+      "Published at the 10th ICITISEE 2026 (IEEE Xplore #11804203). Empirical NestJS microservice benchmark executing 144 automated K6 load-testing iterations across 1 KB–1 MB payloads and 50–200 VUs on AWS EC2 with Prometheus & Grafana. Proved up to 45.9% higher gRPC throughput while uncovering a 100 KB HTTP/2 TCP Head-of-Line Blocking tipping point.",
     tech: ["NestJS", "gRPC", "Protobuf", "AWS EC2", "Prometheus", "Grafana", "K6", "Docker"],
     metrics: [
       { label: "Throughput gain", value: "+45.9%" },
       { label: "HoL Tipping Pt", value: "100 KB" },
-      { label: "K6 Iterations", value: "144" },
+      { label: "IEEE Xplore", value: "ICITISEE '26" },
     ],
     repo: "https://github.com/NaufalAnantaSE/performance-comparative-analysis",
+    demo: "https://ieeexplore.ieee.org/abstract/document/11804203",
+    demoLabel: "IEEE Xplore Paper",
     accent: "from-violet-600 via-purple-500 to-blue-500",
     year: "2026",
   },
@@ -75,22 +63,6 @@ export const projects: Project[] = [
     ],
     repo: "https://github.com/NaufalAnantaSE/dynamic-qirs-generator",
     accent: "from-emerald-500 via-teal-500 to-cyan-500",
-    year: "2026",
-  },
-  {
-    id: "hanggar",
-    title: "Hanggar Management System",
-    subtitle: "Aircraft Operations & Movement Tracking",
-    description:
-      "Operational dashboard for aircraft hangar logistics — movement tracking, real-time filtering, validated entry workflows, NextAuth RBAC, and automated Excel (.xlsx) & Google Sheets reporting backed by PostgreSQL and Prisma ORM.",
-    tech: ["TypeScript", "Next.js", "PostgreSQL", "Prisma", "NextAuth", "ExcelJS"],
-    metrics: [
-      { label: "Reporting", value: "XLSX & GSheets" },
-      { label: "Audit trail", value: "100%" },
-      { label: "Stack", value: "App Router" },
-    ],
-    repo: "https://github.com/NaufalAnantaSE/Sistem-Pendataan-Keluar-Masuk-Hanggar",
-    accent: "from-blue-600 via-indigo-500 to-violet-500",
     year: "2026",
   },
 ];
@@ -169,9 +141,9 @@ export const timeline = [
   },
   {
     year: "2026",
-    title: "B.Eng. in Software Engineering (S.Kom.) & Production Systems",
+    title: "B.Eng. (S.Kom.), IEEE Xplore Author & Production Systems",
     description:
-      "Graduated from Telkom University (GPA 3.52/4.00, Thesis Grade A & accepted for external publication). Shipped Londri 3-App POS Ecosystem, Big Short Agentic (33★), and EMVCo Dynamic QRIS Gateway.",
+      "Graduated from Telkom University (GPA 3.52/4.00, Thesis Grade A). Presented & published first-author microservice research in IEEE Xplore (10th ICITISEE 2026), and shipped Londri 3-App POS Ecosystem & EMVCo Dynamic QRIS Gateway.",
   },
 ];
 
@@ -180,5 +152,6 @@ export const socials = {
   github: "https://github.com/NaufalAnantaSE",
   linkedin: "https://www.linkedin.com/in/naufal-ananta04/",
   instagram: "https://www.instagram.com/naufal_ananta_",
+  ieee: "https://ieeexplore.ieee.org/abstract/document/11804203",
   cv: "/CV_Naufal_Ananta.pdf",
 };

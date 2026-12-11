@@ -131,16 +131,18 @@ export function Projects() {
                         <Github className="h-4 w-4" /> Repository
                       </a>
                     </Magnetic>
-                    <Magnetic strength={0.25}>
-                      <a
-                        href={p.demo ?? p.repo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="glass flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-violet-500/50"
-                      >
-                        <ExternalLink className="h-4 w-4" /> Live Demo
-                      </a>
-                    </Magnetic>
+                    {p.demo && (
+                      <Magnetic strength={0.25}>
+                        <a
+                          href={p.demo}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="glass flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-violet-500/50"
+                        >
+                          <ExternalLink className="h-4 w-4" /> {p.demoLabel ?? "Live Demo"}
+                        </a>
+                      </Magnetic>
+                    )}
                   </div>
                 </div>
 

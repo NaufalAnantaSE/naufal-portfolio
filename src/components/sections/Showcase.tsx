@@ -82,10 +82,10 @@ function ShowcaseCard({
 export function Showcase() {
   const targetRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: targetRef });
-  const x = useTransform(scrollYProgress, [0, 1], ["2%", "-78%"]);
+  const x = useTransform(scrollYProgress, [0, 1], ["2%", "-54%"]);
 
   return (
-    <section id="showcase" ref={targetRef} className="relative h-[380vh]">
+    <section id="showcase" ref={targetRef} className="relative h-[280vh]">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
         <div className="mb-8 px-6 md:px-16">
           <span className="text-xs font-medium uppercase tracking-[0.4em] text-violet-400">
