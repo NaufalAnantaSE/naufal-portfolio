@@ -8,10 +8,10 @@ import { socials, projects } from "@/lib/data";
 import githubData from "@/lib/github-contributions.json";
 
 const stats = [
-  { icon: BookOpen, label: "Public Repositories", value: "64" },
-  { icon: Star, label: "Stars Earned", value: "62" },
+  { icon: BookOpen, label: "Public Repositories", value: "73" },
+  { icon: Star, label: "Stars Earned", value: "95" },
   { icon: GitFork, label: "Total Forks", value: "1" },
-  { icon: Users, label: "Followers", value: "31" },
+  { icon: Users, label: "Followers", value: "40" },
 ];
 
 function ContributionGraph() {
@@ -103,7 +103,7 @@ export function GithubSection() {
               Contribution Activity
             </h3>
             <span className="text-xs text-neutral-400">
-              <strong className="text-white">{githubData?.total?.lastYear ?? 278}</strong> contributions in the last year
+              <strong className="text-white">{githubData?.total?.lastYear ?? 653}</strong> contributions in the last year
             </span>
           </div>
           <ContributionGraph />

@@ -21,8 +21,8 @@ const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
 
 const roles = [
   { label: "Backend Engineer", color: "text-violet-300" },
-  { label: "AI Engineer", color: "text-blue-300" },
-  { label: "Open Source Developer", color: "text-orange-300" },
+  { label: "Full-Stack Developer", color: "text-blue-300" },
+  { label: "Distributed Systems & AI", color: "text-orange-300" },
 ];
 
 function RoleRotator() {
@@ -113,7 +113,7 @@ export function Hero() {
           Indonesia
         </motion.div>
 
-        <h1 className="sr-only">Naufal Ananta — Backend & AI Engineer</h1>
+        <h1 className="sr-only">Naufal Ananta, S.Kom. — Backend &amp; Full-Stack Software Engineer</h1>
 
         <motion.p
           initial={{ opacity: 0 }}

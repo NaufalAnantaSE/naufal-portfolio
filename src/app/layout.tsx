@@ -8,26 +8,27 @@ const kanit = Kanit({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
-const siteUrl = "https://naufalananta.dev";
+const siteUrl = "https://www.naufalananta.software";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Naufal Ananta — Backend & AI Engineer",
+    default: "Naufal Ananta, S.Kom. — Backend & Full-Stack Software Engineer",
     template: "%s | Naufal Ananta",
   },
   description:
-    "Naufal Ananta is a Backend Engineer, AI Engineer and Open Source Developer from Indonesia building scalable backend systems, microservices, cloud infrastructure, and AI-powered applications.",
+    "Naufal Ananta (S.Kom.) is a Software Engineer from Indonesia specializing in scalable backend architectures, full-stack web applications (NestJS, Express, Next.js, Vue 3, FastAPI), microservices, and cloud infrastructure.",
   keywords: [
     "Naufal Ananta",
-    "Backend Engineer",
-    "AI Engineer",
-    "NestJS",
-    "Microservices",
-    "Cloud Infrastructure",
-    "Open Source",
-    "Indonesia",
     "Software Engineer",
+    "Backend Engineer",
+    "Full-Stack Developer",
+    "NestJS",
+    "Next.js",
+    "FastAPI",
+    "Microservices",
+    "gRPC",
+    "Indonesia",
   ],
   authors: [{ name: "Naufal Ananta", url: siteUrl }],
   creator: "Naufal Ananta",
@@ -35,16 +36,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    title: "Naufal Ananta — Backend & AI Engineer",
+    title: "Naufal Ananta, S.Kom. — Backend & Full-Stack Software Engineer",
     description:
-      "Building scalable backend systems, microservices, cloud infrastructure, and AI-powered applications.",
+      "Building scalable backend systems, full-stack applications, distributed microservices, and AI-powered tooling.",
     siteName: "Naufal Ananta Portfolio",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Naufal Ananta — Backend & AI Engineer",
+    title: "Naufal Ananta, S.Kom. — Backend & Full-Stack Software Engineer",
     description:
-      "Building scalable backend systems, microservices, cloud infrastructure, and AI-powered applications.",
+      "Building scalable backend systems, full-stack applications, distributed microservices, and AI-powered tooling.",
   },
   robots: {
     index: true,

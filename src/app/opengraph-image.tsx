@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Naufal Ananta — Backend & AI Engineer";
+export const alt = "Naufal Ananta, S.Kom. — Backend & Full-Stack Software Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -44,7 +44,7 @@ export default function Image() {
           }}
         />
         <div style={{ fontSize: 24, color: "#a78bfa", letterSpacing: 8 }}>
-          BACKEND · AI · OPEN SOURCE
+          BACKEND · FULL-STACK · DISTRIBUTED SYSTEMS
         </div>
         <div
           style={{

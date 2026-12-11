@@ -39,16 +39,17 @@ export function About() {
           <Reveal delay={0.15}>
             <p className="mt-8 text-lg font-light leading-relaxed text-neutral-400">
               I&apos;m Naufal Ananta — a Software Engineer from Indonesia with a
-              Bachelor of Software Engineering (S.Kom.) from{" "}
+              Bachelor of Software Engineering (<span className="text-white">S.Kom.</span>) from{" "}
               <span className="text-white">Telkom University Purwokerto</span>{" "}
-              (GPA 3.52/4.00). I specialize in the core engine layer: scalable
-              APIs, microservice protocols, event queues, and automated DevOps
-              infrastructure.
+              (GPA 3.52/4.00, Thesis Grade A). I specialize in scalable backend
+              APIs, full-stack web applications, microservice protocols, and
+              automated cloud infrastructure.
             </p>
             <p className="mt-4 text-lg font-light leading-relaxed text-neutral-400">
-              From quantitatively benchmarking gRPC vs REST under synthetic peak load, to
-              engineering EMVCo-compliant dynamic QRIS payment gateways and AI tooling —
-              I design resilient software backed by real empirical metrics.
+              From executing 144 K6 microservice benchmarks on AWS EC2, to
+              architecting multi-role POS &amp; accrual accounting platforms,
+              EMVCo dynamic QRIS gateways, and encrypted multi-tenant FastAPI
+              engines — I ship resilient software backed by empirical metrics.
             </p>
           </Reveal>
 
@@ -63,14 +64,23 @@ export function About() {
                 </span>
               ))}
             </div>
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href={socials.cv}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-violet-600/20 border border-violet-500/40 px-5 py-2.5 text-sm font-semibold text-violet-300 transition-all hover:bg-violet-600 hover:text-white"
               >
-                <span>View Full Curriculum Vitae (PDF)</span>
+                <span>Download CV — English (PDF)</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a
+                href="/CV_Naufal_Ananta_ID.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/15 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-all hover:border-violet-500/50 hover:text-white"
+              >
+                <span>CV Bahasa Indonesia (PDF)</span>
                 <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
@@ -79,9 +89,9 @@ export function About() {
           <Reveal delay={0.4}>
             <div className="mt-10 grid grid-cols-3 gap-4">
               {[
-                { v: "64", l: "Repositories" },
-                { v: "62", l: "Stars Earned" },
-                { v: "278", l: "Contributions" },
+                { v: "73", l: "Repositories" },
+                { v: "95", l: "Stars Earned" },
+                { v: "653", l: "Contributions" },
               ].map((s) => (
                 <SpotlightCard
                   key={s.l}
