@@ -1,30 +1,22 @@
-/* Hallmark · macrostructure: Workbench · genre: modern-minimal · theme: Cobalt-Editorial
- * pre-emit critique: P5 H5 E5 S5 R5 V4
- */
 @import "tailwindcss";
 
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink-primary);
-  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 :root {
-  --paper: #0a0c10;
-  --surface-1: #10141c;
-  --surface-2: #161b26;
-  --surface-glass: rgba(16, 20, 28, 0.76);
+  --paper: #0b0c0e;
+  --surface-1: #111215;
+  --surface-2: #181a1f;
+  --surface-glass: rgba(15, 16, 20, 0.84);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --ink-primary: #f3f5f8;
-  --ink-secondary: #9ca3af;
-  --ink-muted: #64748b;
-  --accent: #3b82f6;
-  --accent-bright: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.12);
-  --signal-amber: #f59e0b;
-  --signal-emerald: #10b981;
+  --ink-primary: #f4f4f5;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
 }
 
 html {
@@ -52,13 +44,13 @@ html.lenis body {
 body {
   background: var(--paper);
   color: var(--ink-primary);
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   overflow-x: clip;
 }
 
 ::selection {
-  background: var(--accent);
-  color: #ffffff;
+  background: #f4f4f5;
+  color: #0b0c0e;
 }
 
 ::-webkit-scrollbar {
@@ -68,17 +60,15 @@ body {
   background: var(--paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: #262f40;
+  background: #27272a;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: #52525b;
 }
 
-/* ---------- Editorial Surface & Typography Tokens ---------- */
-
 .font-mono-tech {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -88,9 +78,8 @@ body {
 }
 
 .panel-elevated {
-  background: linear-gradient(180deg, rgba(22, 27, 38, 0.9) 0%, rgba(16, 20, 28, 0.95) 100%);
+  background: var(--surface-1);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .hud-glass {
@@ -100,41 +89,18 @@ body {
   border: 1px solid var(--border-strong);
 }
 
-.glass {
-  background: rgba(16, 20, 28, 0.72);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-subtle);
-}
-
 .section-rule {
   position: relative;
   border-top: 1px solid var(--border-subtle);
 }
 
 .eyebrow {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-bright);
-}
-
-.tech-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 90;
-  opacity: 0.024;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--ink-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

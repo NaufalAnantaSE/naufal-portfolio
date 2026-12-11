@@ -14,12 +14,12 @@ type RevealProps = {
 export function Reveal({
   children,
   delay = 0,
-  y = 24,
+  y = 14,
   className,
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once, margin: "-60px" });
+  const inView = useInView(ref, { once, amount: "some" });
 
   return (
     <motion.div
@@ -27,7 +27,7 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>

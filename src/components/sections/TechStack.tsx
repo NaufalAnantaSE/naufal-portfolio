@@ -15,28 +15,28 @@ export function TechStack() {
   return (
     <section
       id="stack"
-      className="section-rule relative mx-auto max-w-6xl px-5 py-24 md:px-10 md:py-32"
+      className="section-rule relative mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-28"
     >
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <Reveal>
-          <span className="eyebrow">02 // TECHNICAL ARSENAL</span>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-5xl">
-            Production stack &amp; tooling.
+          <span className="eyebrow">Technical Stack</span>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white md:text-4xl">
+            Production tools &amp; infrastructure.
           </h2>
         </Reveal>
 
-        <Reveal delay={0.08}>
-          <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)]">
-            Every tool listed below is backed by shipped repositories, internship delivery, or
-            cloud benchmark infrastructure — readable at a glance across mobile and desktop.
+        <Reveal delay={0.06}>
+          <p className="max-w-sm text-xs leading-relaxed text-[var(--ink-secondary)] md:text-sm">
+            Technologies used across shipped applications, internship work, and cloud load-testing
+            benchmarks.
           </p>
         </Reveal>
       </div>
 
-      {/* Filter Tabs with Monospace Counts */}
-      <Reveal delay={0.12}>
+      {/* Monochrome Filter Tabs */}
+      <Reveal delay={0.1}>
         <div
-          className="mt-8 flex flex-wrap gap-2"
+          className="mt-8 flex flex-wrap gap-1.5"
           role="tablist"
           aria-label="Filter technologies by domain"
         >
@@ -53,19 +53,19 @@ export function TechStack() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActive(cat)}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-medium transition-all active:translate-y-px ${
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-white"
+                    ? "border-[var(--border-strong)] bg-white text-[#0b0c0e]"
                     : "border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-white"
                 }`}
               >
                 <span>{cat}</span>
                 <span
                   className={`font-mono-tech text-[10px] ${
-                    isSelected ? "text-[var(--accent-bright)]" : "text-[var(--ink-muted)]"
+                    isSelected ? "text-[#0b0c0e]/70" : "text-[var(--ink-muted)]"
                   }`}
                 >
-                  {String(count).padStart(2, "0")}
+                  {count}
                 </span>
               </button>
             );
@@ -73,27 +73,19 @@ export function TechStack() {
         </div>
       </Reveal>
 
-      {/* Responsive Scannable Engineering Matrix */}
-      <Reveal delay={0.16}>
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Clean 2-Column Hairline Specification Rows (Zero colored dots / zero bento slop) */}
+      <Reveal delay={0.14}>
+        <div className="mt-6 grid grid-cols-1 border-t border-[var(--border-subtle)] md:grid-cols-2 md:gap-x-10">
           {visibleItems.map((item) => (
             <div
               key={item.name}
-              className="panel group flex items-start justify-between gap-3 rounded-xl p-4 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+              className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] py-3.5"
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: item.color }}
-                  />
-                  <h3 className="truncate text-sm font-bold text-white">{item.name}</h3>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  {item.usage}
-                </p>
+                <h3 className="text-sm font-medium text-white">{item.name}</h3>
+                <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{item.usage}</p>
               </div>
-              <span className="font-mono-tech shrink-0 rounded-md border border-[var(--border-subtle)] bg-white/[0.02] px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
+              <span className="font-mono-tech shrink-0 text-[11px] text-[var(--ink-muted)]">
                 {item.category.split(" ")[0]}
               </span>
             </div>
