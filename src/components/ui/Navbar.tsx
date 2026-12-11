@@ -1,125 +1,159 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, X, FileText, ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { socials } from "@/lib/data";
 
-const links = [
-  { label: "Work", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Stack", href: "#stack" },
-  { label: "Journey", href: "#journey" },
-  { label: "Contact", href: "#contact" },
+const navItems = [
+  { id: "about", label: "About", href: "#about" },
+  { id: "stack", label: "Stack", href: "#stack" },
+  { id: "work", label: "Projects", href: "#work" },
+  { id: "journey", label: "Timeline", href: "#journey" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (!sections.length) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveId(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+    sections.forEach((s) => obs.observe(s));
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-      className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4"
-    >
+    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 md:px-6">
       <nav
-        className={`flex w-full max-w-3xl items-center justify-between rounded-full px-6 py-3 transition-all duration-500 ${
-          scrolled ? "bg-white/[0.06] backdrop-blur-2xl border border-white/10" : "border border-transparent"
+        aria-label="Primary"
+        className={`flex w-full max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-300 md:px-6 ${
+          scrolled
+            ? "hud-glass shadow-lg"
+            : "border border-white/10 bg-[#0a0c10]/70 backdrop-blur-md"
         }`}
       >
-        <a
-          href="#top"
-          className="text-lg font-bold tracking-tight text-white/80 hover:text-white transition-colors"
-        >
-          NA.
-        </a>
-        <ul className="hidden items-center gap-6 text-sm text-neutral-400 md:flex">
-          {links.map((l) => (
-            <li key={l.label}>
-              <a
-                href={l.href}
-                className="transition-colors duration-200 hover:text-white"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
         <div className="flex items-center gap-3">
+          <a
+            href="#top"
+            className="font-mono-tech text-sm font-bold tracking-wider text-white transition-colors hover:text-[var(--accent-bright)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          >
+            NA<span className="text-[var(--accent-bright)]">//</span>ENG
+          </a>
+          <span className="hidden h-3.5 w-px bg-[var(--border-subtle)] sm:inline-block" />
+          <span className="font-mono-tech hidden items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] sm:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--signal-emerald)]" />
+            Available for roles
+          </span>
+        </div>
+
+        <ul className="hidden items-center gap-1 md:flex">
+          {navItems.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    isActive
+                      ? "bg-white/[0.08] text-white"
+                      : "text-[var(--ink-secondary)] hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="flex items-center gap-2">
           <a
             href={socials.cv}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-violet-600/30 border border-violet-500/40 px-4 py-1.5 text-sm font-medium text-violet-200 transition-all hover:bg-violet-600 hover:text-white"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-[var(--accent-bright)] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            CV
+            <FileText className="h-3.5 w-3.5" />
+            <span>Resume PDF</span>
           </a>
           <a
             href={socials.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium transition-colors hover:bg-white/20"
+            className="hidden items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-white sm:inline-flex"
           >
-            GitHub
+            <span>GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
           <button
-            className="rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 md:hidden"
+            type="button"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-white/[0.04] text-white transition-colors hover:bg-white/[0.1] md:hidden"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-expanded={open}
+            aria-label="Toggle navigation menu"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            className="absolute left-3 right-3 top-16 z-50 rounded-3xl bg-white/[0.06] backdrop-blur-2xl border border-white/10 p-5 shadow-2xl md:hidden"
-          >
-            <ul className="space-y-3 text-sm text-neutral-200">
-              {links.map((l) => (
-                <li key={l.label}>
-                  <a
-                    href={l.href}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3 transition-colors hover:bg-white/5 hover:text-white"
-                  >
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+      {open && (
+        <div className="hud-glass absolute left-3 right-3 top-16 z-50 rounded-2xl p-4 shadow-2xl md:hidden">
+          <ul className="space-y-1">
+            {navItems.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-white/[0.06]"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3">
             <a
               href={socials.cv}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 flex w-full items-center justify-center rounded-full bg-violet-600/40 border border-violet-500/40 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-600"
+              className="flex items-center justify-center rounded-xl bg-[var(--accent)] px-3 py-2.5 text-xs font-semibold text-white"
             >
-              View CV / Resume
+              CV English (PDF)
             </a>
             <a
-              href={socials.github}
+              href={socials.cvId}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 flex w-full items-center justify-center rounded-full bg-white/10 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              className="flex items-center justify-center rounded-xl border border-[var(--border-strong)] bg-white/[0.04] px-3 py-2.5 text-xs font-medium text-white"
             >
-              GitHub
+              CV Indonesia (PDF)
             </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

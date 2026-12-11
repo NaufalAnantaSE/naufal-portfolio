@@ -9,7 +9,7 @@ import { useRef, type MouseEvent, type ReactNode } from "react";
 export function SpotlightCard({
   children,
   className = "",
-  glowColor = "rgba(139, 92, 246, 0.15)",
+  glowColor = "rgba(59, 130, 246, 0.08)",
 }: {
   children: ReactNode;
   className?: string;

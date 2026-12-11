@@ -17,9 +17,7 @@ function ShowcaseCard({
       className="group relative h-[62vh] w-[78vw] shrink-0 overflow-hidden rounded-3xl md:w-[46vw]"
       style={{ perspective: 1200 }}
     >
-      <div
-        className={`absolute inset-0 bg-gradient-to-br ${project.accent} opacity-20 transition-opacity duration-500 group-hover:opacity-35`}
-      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[var(--accent)]/15 to-transparent opacity-30 transition-opacity duration-500 group-hover:opacity-50" />
       <div className="glass absolute inset-0" />
 
       {/* Fake app preview */}
@@ -33,13 +31,13 @@ function ShowcaseCard({
           </span>
         </div>
         <div className="space-y-3 p-5">
-          <div className={`h-3 w-2/5 rounded bg-gradient-to-r ${project.accent} opacity-70`} />
+          <div className="h-3 w-2/5 rounded bg-[var(--accent)] opacity-70" />
           <div className="h-2 w-4/5 rounded bg-white/10" />
           <div className="h-2 w-3/5 rounded bg-white/10" />
           <div className="mt-4 grid grid-cols-3 gap-3">
             {project.metrics.map((m) => (
               <div key={m.label} className="rounded-lg bg-white/5 p-3">
-                <div className={`bg-gradient-to-r ${project.accent} bg-clip-text text-lg font-bold text-transparent`}>
+                <div className="text-lg font-bold text-[var(--accent-bright)]">
                   {m.value}
                 </div>
                 <div className="mt-1 h-1.5 w-4/5 rounded bg-white/10" />
@@ -51,7 +49,7 @@ function ShowcaseCard({
               <div key={i} className="flex items-center gap-2">
                 <div className="h-1.5 w-8 rounded bg-white/10" />
                 <div
-                  className={`h-1.5 rounded bg-gradient-to-r ${project.accent} opacity-40`}
+                  className="h-1.5 rounded bg-[var(--accent)] opacity-40"
                   style={{ width: `${w}%` }}
                 />
               </div>

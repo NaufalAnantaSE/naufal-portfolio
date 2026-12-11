@@ -1,140 +1,175 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { Suspense } from "react";
+import { ArrowUpRight, Award, Briefcase, GraduationCap, FileText } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
-import { SplitText } from "@/components/ui/SplitText";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { socials } from "@/lib/data";
 
-const AboutAssetsScene = dynamic(
-  () => import("@/components/three/AboutAssetsScene"),
-  { ssr: false }
-);
-
-const traits = [
-  { label: "Software Engineer", color: "text-violet-300 border-violet-500/30 bg-violet-600/10" },
-  { label: "IEEE Xplore Author", color: "text-amber-300 border-amber-500/30 bg-amber-600/10" },
-  { label: "Backend & Microservices", color: "text-blue-300 border-blue-500/30 bg-blue-600/10" },
-  { label: "Full-Stack Builder", color: "text-emerald-300 border-emerald-500/30 bg-emerald-600/10" },
-  { label: "Cloud & DevOps", color: "text-cyan-300 border-cyan-500/30 bg-cyan-600/10" },
-];
-
 export function About() {
   return (
-    <section id="about" className="section-rule relative mx-auto max-w-7xl px-6 py-32 md:px-16">
-      <div className="grid items-center gap-12 lg:grid-cols-2">
-        <div>
+    <section
+      id="about"
+      className="section-rule relative mx-auto max-w-6xl px-5 py-24 md:px-10 md:py-32"
+    >
+      <div className="grid items-start gap-12 lg:grid-cols-12">
+        {/* Left Editorial Narrative (7 cols) */}
+        <div className="lg:col-span-7">
           <Reveal>
-            <span className="text-xs font-medium uppercase tracking-[0.4em] text-violet-400">
-              About Me
-            </span>
-            <SplitText
-              as="h2"
-              text="Engineer of Invisible Things"
-              className="mt-3 text-4xl font-black uppercase leading-[0.95] tracking-tight md:text-6xl"
-            />
+            <span className="eyebrow">01 // ENGINEER PROFILE</span>
+            <h2 className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-white md:text-5xl">
+              Backend rigor, full-stack execution, empirical proof.
+            </h2>
           </Reveal>
 
-          <Reveal delay={0.15}>
-            <p className="mt-8 text-lg font-light leading-relaxed text-neutral-400">
-              I&apos;m Naufal Ananta — a Software Engineer from Indonesia with a
-              Bachelor of Software Engineering (<span className="text-white">S.Kom.</span>) from{" "}
-              <span className="text-white">Telkom University Purwokerto</span>{" "}
-              (GPA 3.52/4.00, Thesis Grade A). I specialize in scalable backend
-              APIs, full-stack web applications, microservice protocols, and
-              automated cloud infrastructure.
+          <Reveal delay={0.08}>
+            <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)] md:text-lg">
+              I&apos;m <strong className="font-semibold text-white">Naufal Ananta, S.Kom.</strong> —
+              a Software Engineering graduate from{" "}
+              <span className="text-white">Telkom University Purwokerto</span> (GPA{" "}
+              <span className="font-mono-tech text-white">3.52/4.00</span>, Thesis Grade A). I design
+              and ship backend APIs, multi-role transactional applications, and containerized
+              microservice architectures across{" "}
+              <span className="text-white">TypeScript (NestJS, Express, Next.js, Vue 3)</span> and{" "}
+              <span className="text-white">Python (FastAPI)</span>.
             </p>
-            <p className="mt-4 text-lg font-light leading-relaxed text-neutral-400">
-              As a first-author researcher published in{" "}
+            <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-[var(--ink-secondary)] md:text-lg">
+              During my internship at <span className="text-white">PT Ardata Digital Asia</span>, I
+              maintained production modules on the Eduline platform and resolved critical API
+              serialization bugs causing mobile client force-closes. My undergraduate microservice
+              research was presented at the{" "}
+              <span className="text-white">10th ICITISEE 2026</span> and published in{" "}
               <a
                 href={socials.ieee}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-violet-300 underline decoration-violet-500/40 underline-offset-4 transition-colors hover:text-white"
+                className="font-medium text-[var(--accent-bright)] underline decoration-[var(--accent)]/40 underline-offset-4 transition-colors hover:text-white"
               >
-                IEEE Xplore (10th ICITISEE 2026)
+                IEEE Xplore
               </a>
-              , I executed 144 K6 microservice benchmarks on AWS EC2 — and apply
-              that same engineering rigor to multi-role POS &amp; accrual
-              accounting platforms and EMVCo dynamic QRIS payment gateways.
+              .
             </p>
           </Reveal>
 
-          <Reveal delay={0.3}>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {traits.map((t) => (
-                <span
-                  key={t.label}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-medium ${t.color}`}
-                >
-                  {t.label}
-                </span>
-              ))}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
+          <Reveal delay={0.16}>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href={socials.cv}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-violet-600/20 border border-violet-500/40 px-5 py-2.5 text-sm font-semibold text-violet-300 transition-all hover:bg-violet-600 hover:text-white"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-bright)] active:translate-y-px"
               >
+                <FileText className="h-4 w-4" />
                 <span>Download CV — EN (PDF)</span>
-                <span aria-hidden="true">&rarr;</span>
               </a>
               <a
-                href="/CV_Naufal_Ananta_ID.pdf"
+                href={socials.cvId}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white/5 border border-white/15 px-5 py-2.5 text-sm font-medium text-neutral-300 transition-all hover:border-violet-500/50 hover:text-white"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-[var(--border-strong)] bg-[var(--surface-1)] px-5 py-2.5 text-sm font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-2)] active:translate-y-px"
               >
                 <span>CV Bahasa Indonesia (PDF)</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-              <a
-                href={socials.ieee}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/30 px-5 py-2.5 text-sm font-medium text-amber-300 transition-all hover:bg-amber-500/20 hover:text-white"
-              >
-                <span>IEEE Xplore Paper</span>
-                <span aria-hidden="true">&nearr;</span>
               </a>
             </div>
           </Reveal>
 
-          <Reveal delay={0.4}>
-            <div className="mt-10 grid grid-cols-3 gap-4">
+          {/* Key Credential Strip */}
+          <Reveal delay={0.22}>
+            <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {[
-                { v: "73", l: "Repositories" },
-                { v: "95", l: "Stars Earned" },
-                { v: "653", l: "Contributions" },
-              ].map((s) => (
-                <SpotlightCard
-                  key={s.l}
-                  className="glass rounded-2xl p-4 text-center"
-                  glowColor="rgba(139, 92, 246, 0.18)"
-                >
-                  <div className="text-gradient-static text-3xl font-black">{s.v}</div>
-                  <div className="mt-1 text-xs uppercase tracking-widest text-neutral-500">
-                    {s.l}
+                {
+                  icon: GraduationCap,
+                  k: "EDUCATION",
+                  v: "S.Kom. · GPA 3.52",
+                  sub: "Telkom University (2026)",
+                },
+                {
+                  icon: Briefcase,
+                  k: "EXPERIENCE",
+                  v: "PT Ardata Digital",
+                  sub: "Web Developer Intern",
+                },
+                {
+                  icon: Award,
+                  k: "ENGLISH (EPrT®)",
+                  v: "Score 473",
+                  sub: "Valid through Nov 2027",
+                },
+              ].map((item) => (
+                <div key={item.k} className="panel rounded-xl p-4">
+                  <div className="flex items-center gap-2 text-[var(--ink-muted)]">
+                    <item.icon className="h-3.5 w-3.5 text-[var(--accent-bright)]" />
+                    <span className="font-mono-tech text-[10px] tracking-widest">{item.k}</span>
                   </div>
-                </SpotlightCard>
+                  <div className="mt-2 text-sm font-bold text-white">{item.v}</div>
+                  <div className="mt-0.5 text-xs text-[var(--ink-secondary)]">{item.sub}</div>
+                </div>
               ))}
             </div>
           </Reveal>
         </div>
 
-        <Reveal delay={0.2} className="relative h-[420px] md:h-[560px]">
-          <div className="glass absolute inset-0 overflow-hidden rounded-3xl">
-            <Suspense fallback={null}>
-              <AboutAssetsScene className="absolute inset-0" />
-            </Suspense>
-            <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/40 px-4 py-1.5 text-[10px] uppercase tracking-[0.3em] text-neutral-500 backdrop-blur">
-              My universe of tools
-            </div>
-          </div>
-        </Reveal>
+        {/* Right IEEE Xplore Research Dossier Card (5 cols — replaces decorative 3D floating primitives) */}
+        <div className="lg:col-span-5">
+          <Reveal delay={0.14}>
+            <SpotlightCard className="panel-elevated rounded-2xl p-6 md:p-7">
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
+                <div>
+                  <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--signal-amber)]">
+                    IEEE XPLORE // DOC #11804203
+                  </span>
+                  <div className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                    10th ICITISEE 2026 &middot; First Author &amp; Presenter
+                  </div>
+                </div>
+                <span className="font-mono-tech rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold text-amber-300">
+                  INDEXED
+                </span>
+              </div>
+
+              <h3 className="mt-4 text-lg font-bold leading-snug text-white">
+                Comparative Analysis of REST API and gRPC Performance on NestJS Framework-Based
+                Micro-Service Architecture
+              </h3>
+
+              <p className="mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                Co-sponsored by IEEE Indonesia Section (Yogyakarta, Nov 5, 2026). Quantitative cloud
+                load-testing across 1 KB–1 MB payloads and 50–200 concurrent virtual users on AWS
+                EC2.
+              </p>
+
+              <div className="mt-5 space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[#0b0e15] p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[var(--ink-secondary)]">Test Matrix (K6 on AWS EC2)</span>
+                  <span className="font-mono-tech font-semibold text-white">144 Iterations</span>
+                </div>
+                <div className="h-px bg-[var(--border-subtle)]" />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[var(--ink-secondary)]">Peak gRPC Throughput Gain</span>
+                  <span className="font-mono-tech font-semibold text-[var(--signal-emerald)]">
+                    +45.9% (1 MB / 100 VU)
+                  </span>
+                </div>
+                <div className="h-px bg-[var(--border-subtle)]" />
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[var(--ink-secondary)]">HTTP/2 HoL Blocking Tipping Pt</span>
+                  <span className="font-mono-tech font-semibold text-[var(--signal-amber)]">
+                    100 KB Payload
+                  </span>
+                </div>
+              </div>
+
+              <a
+                href={socials.ieee}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 flex w-full items-center justify-between rounded-xl border border-[var(--border-strong)] bg-white/[0.03] px-4 py-3 text-xs font-semibold text-white transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+              >
+                <span>View Proceeding on IEEE Xplore</span>
+                <ArrowUpRight className="h-4 w-4 text-[var(--accent-bright)]" />
+              </a>
+            </SpotlightCard>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
