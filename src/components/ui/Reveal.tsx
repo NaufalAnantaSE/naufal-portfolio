@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useRef } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 
 type RevealProps = {
@@ -14,20 +14,30 @@ type RevealProps = {
 export function Reveal({
   children,
   delay = 0,
-  y = 14,
+  y = 12,
   className,
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once, amount: "some" });
+  const [hydrated, setHydrated] = useState(false);
 
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  // Keep opacity: 1 in SSR HTML so crawlers never see hidden blocks; animate gently after hydration.
   return (
     <motion.div
       ref={ref}
       className={className}
-      initial={{ opacity: 0, y }}
-      animate={inView ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
+      initial={false}
+      animate={
+        !hydrated || inView
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0.92, y: Math.min(y, 8) }
+      }
+      transition={{ duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
