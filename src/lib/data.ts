@@ -95,7 +95,13 @@ export const techStack: TechItem[] = [
   { name: "Prometheus & Grafana", category: "DevOps & Cloud", color: "#f97316", usage: "Metrics scraping & p95 dashboards" },
   { name: "GitHub Actions", category: "DevOps & Cloud", color: "#3b82f6", usage: "Automated CI/CD build pipelines" },
   { name: "OpenAPI / Swagger", category: "AI & Tooling", color: "#84cc16", usage: "Machine-readable REST contracts" },
-  { name: "MCP & LLM APIs", category: "AI & Tooling", color: "#60a5fa", usage: "Model Context Protocol & agents" },
+  { name: "MCP & LLM APIs", category: "AI & Tooling", color: "#60a5fa", usage: "Model Context Protocol & tool integrations" },
+  { name: "Antigravity (AGY)", category: "AI & Tooling", color: "#f4f4f5", usage: "Multi-agent IDE, CLI & workflow orchestration" },
+  { name: "Hermes Agent", category: "AI & Tooling", color: "#f4f4f5", usage: "Autonomous agent runtime, skills & cron ops" },
+  { name: "OpenClaw", category: "AI & Tooling", color: "#f4f4f5", usage: "Agentic automation & tool-use workflows" },
+  { name: "Claude Code", category: "AI & Tooling", color: "#f4f4f5", usage: "Agentic codebase refactoring & feature delivery" },
+  { name: "OpenAI Codex CLI", category: "AI & Tooling", color: "#f4f4f5", usage: "Terminal-based coding & PR delegation" },
+  { name: "9Router", category: "AI & Tooling", color: "#f4f4f5", usage: "OpenAI-compatible multi-provider LLM gateway" },
   { name: "IBM Granite", category: "AI & Tooling", color: "#2563eb", usage: "AI-assisted software engineering" },
 ];
 
