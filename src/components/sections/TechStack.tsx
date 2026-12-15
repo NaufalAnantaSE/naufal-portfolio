@@ -4,94 +4,106 @@ import { useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { categories, techStack } from "@/lib/data";
 
-const filters = ["All", ...categories] as const;
-
 export function TechStack() {
-  const [active, setActive] = useState<string>("All");
+  const [selected, setSelected] = useState<string>("Overview");
 
-  const visibleItems =
-    active === "All" ? techStack : techStack.filter((item) => item.category === active);
+  const filtered =
+    selected === "Overview" ? [] : techStack.filter((item) => item.category === selected);
 
   return (
     <section
       id="stack"
-      className="section-rule relative mx-auto max-w-5xl px-5 py-20 md:px-10 md:py-28"
+      className="relative mx-auto max-w-6xl px-5 py-24 md:px-10 md:py-32"
     >
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <Reveal>
-          <span className="eyebrow">Technical Stack</span>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white md:text-4xl">
-            Production tools &amp; infrastructure.
+      <Reveal>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink-primary)] md:text-4xl">
+            Technical Stack
           </h2>
-        </Reveal>
 
-        <Reveal delay={0.06}>
-          <p className="max-w-sm text-xs leading-relaxed text-[var(--ink-secondary)] md:text-sm">
-            Technologies used across shipped applications, internship work, and cloud load-testing
-            benchmarks.
-          </p>
-        </Reveal>
-      </div>
-
-      {/* Monochrome Filter Tabs */}
-      <Reveal delay={0.1}>
-        <div
-          className="mt-8 flex flex-wrap gap-1.5"
-          role="tablist"
-          aria-label="Filter technologies by domain"
-        >
-          {filters.map((cat) => {
-            const count =
-              cat === "All"
-                ? techStack.length
-                : techStack.filter((t) => t.category === cat).length;
-            const isSelected = active === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActive(cat)}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  isSelected
-                    ? "border-[var(--border-strong)] bg-white text-[#0b0c0e]"
-                    : "border-[var(--border-subtle)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-white"
-                }`}
-              >
-                <span>{cat}</span>
-                <span
-                  className={`font-mono-tech text-[10px] ${
-                    isSelected ? "text-[#0b0c0e]/70" : "text-[var(--ink-muted)]"
+          {/* Compact Domain Selector */}
+          <div
+            className="flex flex-wrap gap-1.5"
+            role="tablist"
+            aria-label="Inspect stack by engineering domain"
+          >
+            {(["Overview", ...categories] as const).map((tab) => {
+              const isSelected = selected === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelected(tab)}
+                  className={`whitespace-nowrap rounded-[4px] border px-2.5 py-1 font-mono-tech text-[11px] transition-colors ${
+                    isSelected
+                      ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent-bright)]"
+                      : "border-[var(--border-subtle)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </Reveal>
 
-      {/* Clean 2-Column Hairline Specification Rows (Zero colored dots / zero bento slop) */}
-      <Reveal delay={0.14}>
-        <div className="mt-6 grid grid-cols-1 border-t border-[var(--border-subtle)] md:grid-cols-2 md:gap-x-10">
-          {visibleItems.map((item) => (
+      {/* Default View: Compact 5-Domain Scannable Matrix (Eliminates 32-row vertical wall!) */}
+      {selected === "Overview" ? (
+        <Reveal delay={0.06}>
+          <div className="mt-10 grid gap-8 border-t border-[var(--border-subtle)] pt-8 sm:grid-cols-2 lg:grid-cols-5">
+            {categories.map((cat) => {
+              const items = techStack.filter((t) => t.category === cat);
+              return (
+                <div key={cat} className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setSelected(cat)}
+                    className="group flex w-full items-baseline justify-between border-b border-[var(--border-subtle)] pb-2.5 text-left"
+                  >
+                    <span className="font-mono-tech text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)] transition-colors group-hover:text-[var(--accent-bright)]">
+                      {cat}
+                    </span>
+                    <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                      {String(items.length).padStart(2, "0")}
+                    </span>
+                  </button>
+                  <ul className="mt-3.5 space-y-2">
+                    {items.map((item) => (
+                      <li
+                        key={item.name}
+                        className="text-sm font-medium text-[var(--ink-primary)]"
+                        title={item.usage}
+                      >
+                        {item.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
+      ) : (
+        /* Focused Domain View: Concise Usage Notes for the Selected Domain */
+        <div className="mt-10 grid grid-cols-1 gap-x-10 border-t border-[var(--border-subtle)] md:grid-cols-2">
+          {filtered.map((item) => (
             <div
               key={item.name}
-              className="flex items-baseline justify-between gap-4 border-b border-[var(--border-subtle)] py-3.5"
+              className="flex flex-col gap-1 border-b border-[var(--border-subtle)] py-4"
             >
-              <div className="min-w-0">
-                <h3 className="text-sm font-medium text-white">{item.name}</h3>
-                <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{item.usage}</p>
+              <div className="font-display text-sm font-semibold text-[var(--ink-primary)]">
+                {item.name}
               </div>
-              <span className="font-mono-tech shrink-0 text-[11px] text-[var(--ink-muted)]">
-                {item.category.split(" ")[0]}
-              </span>
+              <div className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {item.usage}
+              </div>
             </div>
           ))}
         </div>
-      </Reveal>
+      )}
     </section>
   );
 }

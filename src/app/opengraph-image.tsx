@@ -13,56 +13,97 @@ export default function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: 80,
-          background: "#090909",
+          justifyContent: "space-between",
+          padding: 72,
+          background: "#050506",
+          color: "#f5f5f7",
           fontFamily: "sans-serif",
+          border: "1px solid rgba(255,255,255,0.1)",
         }}
       >
         <div
           style={{
-            position: "absolute",
-            top: -200,
-            right: -200,
-            width: 600,
-            height: 600,
-            borderRadius: "50%",
-            background: "rgba(139,92,246,0.25)",
-            filter: "blur(120px)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: -200,
-            left: -100,
-            width: 500,
-            height: 500,
-            borderRadius: "50%",
-            background: "rgba(59,130,246,0.2)",
-            filter: "blur(120px)",
-          }}
-        />
-        <div style={{ fontSize: 24, color: "#a78bfa", letterSpacing: 8 }}>
-          BACKEND · FULL-STACK · DISTRIBUTED SYSTEMS
-        </div>
-        <div
-          style={{
-            fontSize: 110,
-            fontWeight: 900,
-            marginTop: 16,
-            background: "linear-gradient(90deg,#a78bfa,#60a5fa,#fb923c)",
-            backgroundClip: "text",
-            color: "transparent",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: "1px solid rgba(255,255,255,0.1)",
+            paddingBottom: 24,
           }}
         >
-          Naufal Ananta
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                border: "1px solid #ea580c",
+                background: "#0b0b0e",
+                color: "#facc15",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 16,
+                fontWeight: 700,
+                letterSpacing: 2,
+              }}
+            >
+              NA
+            </div>
+            <div style={{ fontSize: 18, color: "#a1a1aa", letterSpacing: 3 }}>
+              NAUFALANANTA.SOFTWARE
+            </div>
+          </div>
+          <div style={{ fontSize: 16, color: "#facc15", letterSpacing: 2 }}>
+            IEEE XPLORE · #11804203
+          </div>
         </div>
-        <div style={{ fontSize: 32, color: "#a3a3a3", marginTop: 20 }}>
-          Building scalable backend systems, microservices,
+
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div
+            style={{
+              fontSize: 92,
+              fontWeight: 700,
+              letterSpacing: -3,
+              lineHeight: 1.0,
+              color: "#f5f5f7",
+            }}
+          >
+            Naufal Ananta
+          </div>
+          <div
+            style={{
+              fontSize: 28,
+              color: "#a1a1aa",
+              marginTop: 22,
+              lineHeight: 1.4,
+              maxWidth: 880,
+            }}
+          >
+            Backend &amp; Full-Stack Software Engineer — transactional systems, EMVCo payment
+            gateways, and benchmarked NestJS microservices.
+          </div>
+          <div
+            style={{
+              width: 240,
+              height: 3,
+              marginTop: 32,
+              background: "linear-gradient(90deg, #7c3aed 0%, #ea580c 55%, #facc15 100%)",
+            }}
+          />
         </div>
-        <div style={{ fontSize: 32, color: "#a3a3a3" }}>
-          cloud infrastructure & AI-powered applications.
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            borderTop: "1px solid rgba(255,255,255,0.1)",
+            paddingTop: 22,
+            fontSize: 16,
+            color: "#71717a",
+            letterSpacing: 2,
+          }}
+        >
+          <div>NESTJS · EXPRESS · NEXT.JS · POSTGRESQL · DOCKER</div>
+          <div style={{ color: "#a1a1aa" }}>PURWOKERTO, ID</div>
         </div>
       </div>
     ),
