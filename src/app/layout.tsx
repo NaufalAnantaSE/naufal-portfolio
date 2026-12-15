@@ -18,6 +18,9 @@ const siteUrl = "https://www.naufalananta.software";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: siteUrl,
+  },
   title: {
     default: "Naufal Ananta, S.Kom. — Software Engineer",
     template: "%s | Naufal Ananta",
@@ -67,6 +70,63 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Naufal Ananta",
+      alternateName: "Naufal Ananta, S.Kom.",
+      url: siteUrl,
+      email: "mailto:anantanaufal250@gmail.com",
+      jobTitle: "Backend & Full-Stack Software Engineer",
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Telkom University Purwokerto",
+      },
+      knowsAbout: [
+        "TypeScript",
+        "NestJS",
+        "Express.js",
+        "Next.js",
+        "Vue 3",
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "gRPC",
+        "Docker",
+        "Microservices",
+      ],
+      sameAs: [
+        "https://github.com/NaufalAnantaSE",
+        "https://www.linkedin.com/in/naufal-ananta04/",
+        "https://www.instagram.com/naufal_ananta_",
+        "https://ieeexplore.ieee.org/abstract/document/11804203",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Naufal Ananta Portfolio",
+      publisher: { "@id": `${siteUrl}/#person` },
+    },
+    {
+      "@type": "ScholarlyArticle",
+      "@id": "https://ieeexplore.ieee.org/abstract/document/11804203",
+      url: "https://ieeexplore.ieee.org/abstract/document/11804203",
+      headline:
+        "Comparative Analysis of REST API and gRPC Performance on NestJS Framework-Based Micro-Service Architecture",
+      author: { "@id": `${siteUrl}/#person` },
+      isPartOf: {
+        "@type": "PublicationEvent",
+        name: "10th ICITISEE 2026 (IEEE Indonesia Section)",
+      },
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -78,6 +138,10 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[var(--paper)] text-[var(--ink-primary)]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <a
           href="#about"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0b0c0e]"
