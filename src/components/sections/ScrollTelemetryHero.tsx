@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown, FileText } from "lucide-react";
+import { heroCopy } from "@/lib/copy";
 import { socials } from "@/lib/data";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 function subscribeReducedMotion(cb: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -923,6 +925,7 @@ function drawIaiSlash(
 
 export function ScrollTelemetryHero() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameReadoutRef = useRef<HTMLSpanElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -932,6 +935,7 @@ export function ScrollTelemetryHero() {
   const lastActRef = useRef(0);
 
   const [activeAct, setActiveAct] = useState(0);
+  const { scrollTo } = useSmoothScroll();
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -941,27 +945,23 @@ export function ScrollTelemetryHero() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    const stage = stageRef.current;
+    if (!canvas || !container || !stage) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const { sequencePrefix, totalFrames } = heroCopy.scrubber;
     let width = 0;
     let height = 0;
     let dpr = 1;
-
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    resize();
-    window.addEventListener("resize", resize, { passive: true });
+    let pixelWidth = 0;
+    let pixelHeight = 0;
+    let isInViewport = true;
+    let isDocumentVisible = typeof document === "undefined" ? true : !document.hidden;
+    let rafId = 0;
+    const startTime = performance.now();
+    let prevNow = startTime;
 
     const updateTargetScroll = () => {
       if (reducedMotion) {
@@ -973,19 +973,14 @@ export function ScrollTelemetryHero() {
       targetProgressRef.current = clamp(-rect.top / scrollable, 0, 1);
     };
 
-    updateTargetScroll();
-    window.addEventListener("scroll", updateTargetScroll, { passive: true });
+    const renderFrame = (now: number) => {
+      if (width <= 0 || height <= 0) return;
 
-    let rafId = 0;
-    const startTime = performance.now();
-    let prevNow = startTime;
-
-    const draw = (now: number) => {
       const dt = Math.min(0.08, Math.max(0.001, (now - prevNow) * 0.001));
       prevNow = now;
-      const elapsed = (now - startTime) * 0.001;
+      const elapsed = reducedMotion ? 0 : (now - startTime) * 0.001;
 
-      const target = targetProgressRef.current;
+      const target = reducedMotion ? 0.16 : targetProgressRef.current;
       const prev = smoothProgressRef.current;
       const factor = 1 - Math.exp(-dt * 12);
       const next = reducedMotion ? 0.16 : prev + (target - prev) * factor;
@@ -993,14 +988,14 @@ export function ScrollTelemetryHero() {
       const p = smoothProgressRef.current;
 
       if (frameReadoutRef.current) {
-        const frame = Math.round(p * 120);
-        frameReadoutRef.current.textContent = `KATANA.SEQ ${String(frame).padStart(3, "0")} / 120`;
+        const frame = Math.round(p * totalFrames);
+        frameReadoutRef.current.textContent = `${sequencePrefix} ${String(frame).padStart(3, "0")} / ${totalFrames}`;
       }
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${Math.max(0.015, p)})`;
       }
 
-      const nextAct = p < 0.3 ? 0 : p < 0.66 ? 1 : 2;
+      const nextAct = reducedMotion ? 0 : p < 0.3 ? 0 : p < 0.66 ? 1 : 2;
       if (nextAct !== lastActRef.current) {
         lastActRef.current = nextAct;
         setActiveAct(nextAct);
@@ -1013,8 +1008,8 @@ export function ScrollTelemetryHero() {
       ctx.fillRect(0, 0, width, height);
 
       // Whisper-tight localized rim light directly behind the Katana blade (keeps background pitch black)
-      const forgeX = isMobile ? width * 0.54 : lerp(width * 0.72, width * 0.52, smoothstep(0.15, 0.7, p));
-      const forgeY = isMobile ? height * 0.54 : lerp(height * 0.54, height * 0.39, smoothstep(0.15, 0.7, p));
+      const forgeX = isMobile ? width * 0.52 : lerp(width * 0.74, width * 0.52, smoothstep(0.15, 0.7, p));
+      const forgeY = isMobile ? height * 0.76 : lerp(height * 0.54, height * 0.39, smoothstep(0.15, 0.7, p));
       const forgeGlow = ctx.createRadialGradient(
         forgeX,
         forgeY,
@@ -1041,7 +1036,7 @@ export function ScrollTelemetryHero() {
       ctx.stroke();
 
       // Atmospheric floating forge embers (forged yellow, dark orange, and subtle violet motes)
-      const moteCount = isMobile ? 22 : 40;
+      const moteCount = isMobile ? 20 : 38;
       const zanshinBoost = smoothstep(0.64, 0.84, p);
       for (let i = 0; i < moteCount; i++) {
         const sx = hash01(i * 1.37 + 0.2);
@@ -1063,8 +1058,8 @@ export function ScrollTelemetryHero() {
 
       // 2) KATANA CHOREOGRAPHY PARAMETERS
       const bladeLength = isMobile
-        ? Math.min(width * 0.62, 238)
-        : Math.min(width * 0.52, 680);
+        ? Math.min(width * 0.58, 224)
+        : Math.min(width * 0.5, 650);
       const spec: BladeSpec = {
         length: bladeLength,
         baseW: bladeLength * 0.056,
@@ -1080,8 +1075,9 @@ export function ScrollTelemetryHero() {
       const toAct2 = smoothstep(0.64, 0.82, p);
       const exitFade = 1 - smoothstep(0.94, 1.0, p);
 
-      const restCx = isMobile ? width * 0.34 : width * 0.58;
-      const restCy = isMobile ? height * 0.75 : height * 0.59;
+      // Calibrated rest anchors prevent blade overlap with Act 0 proof strip & CTAs across mobile/desktop
+      const restCx = isMobile ? width * 0.34 : width * 0.62;
+      const restCy = isMobile ? height * 0.81 : height * 0.56;
 
       const showcaseCx = isMobile ? width * 0.31 : width * 0.34;
       const showcaseCy = isMobile ? height * 0.37 : height * 0.41;
@@ -1092,7 +1088,7 @@ export function ScrollTelemetryHero() {
       const cx = lerp(lerp(restCx, showcaseCx, toAct1), strikeCx, toAct2);
       const cy = lerp(lerp(restCy, showcaseCy, toAct1), strikeCy, toAct2);
 
-      const restAngle = isMobile ? -0.32 : -0.40;
+      const restAngle = isMobile ? -0.24 : -0.38;
       const showcaseAngle = isMobile ? -0.18 : -0.10;
       const strikeAngle = isMobile ? -0.12 : -0.18;
       const idleBreath = reducedMotion ? 0 : Math.sin(elapsed * 0.85) * 0.006;
@@ -1175,39 +1171,160 @@ export function ScrollTelemetryHero() {
         ctx.lineTo(width * (0.5 + cleave * 0.5), y);
         ctx.stroke();
       }
-
-      rafId = requestAnimationFrame(draw);
     };
 
-    rafId = requestAnimationFrame(draw);
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (!isInViewport || !isDocumentVisible || reducedMotion) {
+        rafId = 0;
+        return;
+      }
+      renderFrame(now);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (reducedMotion || !isInViewport || !isDocumentVisible || rafId) return;
+      prevNow = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, Math.floor(rect.width));
+      const nextHeight = Math.max(1, Math.floor(rect.height));
+      const nextPixelW = Math.floor(nextWidth * nextDpr);
+      const nextPixelH = Math.floor(nextHeight * nextDpr);
+
+      if (
+        nextPixelW === pixelWidth &&
+        nextPixelH === pixelHeight &&
+        nextDpr === dpr
+      ) {
+        return;
+      }
+
+      dpr = nextDpr;
+      width = nextWidth;
+      height = nextHeight;
+      pixelWidth = nextPixelW;
+      pixelHeight = nextPixelH;
+
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Synchronous immediate repaint after resize prevents any blank-frame flash
+      updateTargetScroll();
+      renderFrame(performance.now());
+    };
+
+    updateTargetScroll();
+    resize();
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+
+    const handleOrientation = () => resize();
+    window.addEventListener("orientationchange", handleOrientation, { passive: true });
+    window.visualViewport?.addEventListener("resize", handleOrientation, { passive: true });
+
+    const handleScroll = () => {
+      updateTargetScroll();
+      if (!reducedMotion && isInViewport && isDocumentVisible && !rafId) {
+        startLoop();
+      }
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isInViewport = entry.isIntersecting;
+        if (isInViewport) {
+          updateTargetScroll();
+          if (reducedMotion) {
+            renderFrame(performance.now());
+          } else {
+            startLoop();
+          }
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0, rootMargin: "120px 0px" }
+    );
+    io.observe(container);
+
+    const handleVisibility = () => {
+      isDocumentVisible = !document.hidden;
+      if (isDocumentVisible && isInViewport) {
+        if (reducedMotion) {
+          renderFrame(performance.now());
+        } else {
+          startLoop();
+        }
+      } else {
+        stopLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    if (!reducedMotion) {
+      startLoop();
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", updateTargetScroll);
+      stopLoop();
+      io.disconnect();
+      resizeObserver.disconnect();
+      window.removeEventListener("orientationchange", handleOrientation);
+      window.visualViewport?.removeEventListener("resize", handleOrientation);
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [reducedMotion]);
 
   const scrollToAct = (fraction: number) => {
     const container = containerRef.current;
     if (!container) return;
-    const top = container.offsetTop + fraction * (container.offsetHeight - window.innerHeight);
-    window.scrollTo({ top, behavior: "smooth" });
+    const top = container.offsetTop + fraction * Math.max(1, container.offsetHeight - window.innerHeight);
+    scrollTo(top);
   };
 
   const scrollToWork = () => {
-    const el = document.getElementById("work");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    scrollTo("#work");
   };
+
+  const isAct0Visible = reducedMotion || activeAct === 0;
+  const isAct1Visible = reducedMotion || activeAct === 1;
+  const isAct2Visible = reducedMotion || activeAct === 2;
 
   return (
     <section
       id="top"
       ref={containerRef}
-      aria-label="Engineering introduction and interactive Katana scroll sequence"
-      className={reducedMotion ? "relative min-h-[92dvh] w-full" : "relative h-[340vh] w-full md:h-[400vh]"}
+      aria-label={heroCopy.sectionAriaLabel}
+      className={
+        reducedMotion
+          ? "relative min-h-[100dvh] w-full"
+          : "relative h-[340vh] w-full md:h-[400vh]"
+      }
     >
-      <div className="sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[var(--paper)]">
+      <div
+        ref={stageRef}
+        className={
+          reducedMotion
+            ? "relative flex min-h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[var(--paper)]"
+            : "sticky top-0 flex h-[100dvh] w-full flex-col justify-between overflow-hidden bg-[var(--paper)]"
+        }
+      >
         {/* Full-bleed HiDPI Twilight Forge Katana Scrollytelling Canvas */}
         <canvas
           ref={canvasRef}
@@ -1218,101 +1335,164 @@ export function ScrollTelemetryHero() {
         {/* Top Spacer for Fixed 60px Navbar */}
         <div className="h-[60px] shrink-0" />
 
-        {/* Synchronized Editorial Overlays */}
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-start px-5 pt-8 md:items-center md:px-10 md:pt-0">
-          {/* ACT 0: Opening Hero */}
+        {/* Synchronized Editorial Overlays (static flow under prefers-reduced-motion) */}
+        <div
+          className={
+            reducedMotion
+              ? "relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-8 px-5 py-8 md:px-10 md:py-12"
+              : "relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-start px-5 pt-4 sm:pt-6 md:items-center md:px-10 md:pt-0"
+          }
+        >
+          {/* ACT 0: Opening 5-Second Recruiter Positioning */}
           <div
-            aria-hidden={activeAct !== 0}
-            className={`max-w-xl transition-all ease-out ${
-              activeAct === 0
+            className={`w-full max-w-[540px] transition-all ease-out ${
+              isAct0Visible
                 ? "translate-y-0 opacity-100 duration-300 delay-100"
                 : "pointer-events-none -translate-y-3 opacity-0 duration-150"
             }`}
           >
-            <div className="inline-flex items-center gap-2.5 font-mono-tech text-xs text-[var(--ink-secondary)]">
-              <span className="h-2 w-2 bg-[var(--accent-bright)]" aria-hidden="true" />
-              <span>Purwokerto, ID &middot; Software Engineer</span>
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] text-[var(--ink-secondary)] md:text-xs">
+              <span className="h-2 w-2 shrink-0 bg-[var(--accent-bright)]" aria-hidden="true" />
+              <span>{heroCopy.act0.eyebrow}</span>
             </div>
 
-            <h1 className="font-display mt-5 text-[clamp(2.65rem,5.4vw,4.75rem)] font-semibold leading-[1.0] tracking-[-0.04em] text-[var(--ink-primary)] [overflow-wrap:anywhere]">
-              Naufal Ananta
+            <h1 className="font-display mt-3 text-[clamp(2.25rem,5.2vw,4.5rem)] font-semibold leading-[1.0] tracking-[-0.04em] text-[var(--ink-primary)] [overflow-wrap:anywhere] md:mt-4">
+              {heroCopy.act0.headline}
             </h1>
 
-            <p className="mt-5 max-w-md text-base leading-relaxed text-[var(--ink-secondary)] md:text-lg">
-              Backend and full-stack software engineer crafting transactional POS suites, payment
-              gateways, and resilient web systems.
+            <p className="mt-3 max-w-[46ch] text-[13.5px] leading-snug text-[var(--ink-secondary)] sm:text-sm md:mt-4 md:text-base md:leading-relaxed">
+              {heroCopy.act0.subcopy}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            {/* 3-Item Recruiter Proof Strip (Sharp 0px Architectural Hairlines) */}
+            <dl className="mt-4 grid grid-cols-1 gap-1.5 border-y border-[var(--border-subtle)] bg-[var(--paper)]/72 py-2.5 sm:grid-cols-3 sm:gap-3.5 md:mt-5 md:py-3">
+              {heroCopy.act0.proof.map((item, idx) => (
+                <div
+                  key={item.label}
+                  className="flex min-w-0 items-baseline justify-between gap-2 sm:block"
+                >
+                  <dt className="shrink-0 font-mono-tech text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                    {item.label}
+                  </dt>
+                  <dd
+                    className={`min-w-0 truncate font-mono-tech text-[11px] font-medium sm:mt-0.5 sm:whitespace-normal sm:leading-snug ${
+                      idx === 1 ? "text-[var(--accent-bright)]" : "text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 md:mt-6 md:gap-3">
               <button
                 type="button"
+                tabIndex={isAct0Visible ? 0 : -1}
                 onClick={scrollToWork}
-                className="btn-primary px-5 py-3 text-xs tracking-wide"
+                className="btn-primary px-4 py-2.5 text-xs tracking-wide md:px-5 md:py-3"
               >
-                <span>Selected Work</span>
-                <ArrowDown className="h-3.5 w-3.5" />
+                <span>{heroCopy.act0.primaryCta}</span>
+                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <a
                 href={socials.cv}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary px-5 py-3 text-xs"
+                tabIndex={isAct0Visible ? 0 : -1}
+                className="btn-secondary px-4 py-2.5 text-xs md:px-5 md:py-3"
               >
-                <FileText className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
-                <span>Resume PDF</span>
+                <FileText className="h-3.5 w-3.5 text-[var(--ink-secondary)]" aria-hidden="true" />
+                <span>{heroCopy.act0.secondaryCta}</span>
               </a>
             </div>
           </div>
 
-          {/* ACT 1: Battō — Unsheathed Blade & Craft Discipline */}
-          <div
-            aria-hidden={activeAct !== 1}
-            className={`absolute bottom-14 left-5 right-5 max-w-lg transition-all ease-out md:bottom-18 md:left-10 ${
-              activeAct === 1
-                ? "translate-y-0 opacity-100 duration-300 delay-150"
-                : "pointer-events-none translate-y-3 opacity-0 duration-150"
-            }`}
-          >
-            <div className="font-mono-tech text-[11px] text-[var(--accent-bright)]">
-              01 / DISCIPLINE
-            </div>
-            <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] md:text-4xl">
-              Sharp architecture, zero excess
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Every API contract, relational schema, and user interface stripped down to what holds
-              up cleanly under daily production load.
-            </p>
-          </div>
+          {reducedMotion ? (
+            /* Reduced-motion static monograph band: all 3 acts visible in flow with zero overlap */
+            <div className="grid w-full gap-6 border-t border-[var(--border-subtle)] bg-[var(--paper)]/85 pt-6 md:grid-cols-2 md:gap-10">
+              <div className="min-w-0">
+                <div className="font-mono-tech text-[11px] text-[var(--accent-bright)]">
+                  {heroCopy.act1.eyebrow}
+                </div>
+                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] [overflow-wrap:anywhere] md:text-3xl">
+                  {heroCopy.act1.headline}
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {heroCopy.act1.body}
+                </p>
+              </div>
 
-          {/* ACT 2: Zanshin — The Cut & Execution Stillness */}
-          <div
-            aria-hidden={activeAct !== 2}
-            className={`absolute bottom-14 left-5 right-5 max-w-lg transition-all ease-out md:bottom-18 md:left-10 ${
-              activeAct === 2
-                ? "translate-y-0 opacity-100 duration-300 delay-150"
-                : "pointer-events-none translate-y-3 opacity-0 duration-150"
-            }`}
-          >
-            <div className="font-mono-tech text-[11px] text-[var(--accent-bright)]">
-              02 / PRECISION
+              <div className="min-w-0">
+                <div className="font-mono-tech text-[11px] text-[var(--accent-bright)]">
+                  {heroCopy.act2.eyebrow}
+                </div>
+                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] [overflow-wrap:anywhere] md:text-3xl">
+                  {heroCopy.act2.headline}
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {heroCopy.act2.body}
+                </p>
+                <button
+                  type="button"
+                  onClick={scrollToWork}
+                  className="mt-4 inline-flex items-center gap-1.5 font-mono-tech text-xs font-medium text-[var(--accent-bright)] underline decoration-[var(--accent-line)] underline-offset-4 transition-colors hover:decoration-[var(--accent-bright)]"
+                >
+                  <span>{heroCopy.act2.cta}</span>
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] md:text-4xl">
-              Forged to ship cleanly
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-              From multi-role POS ecosystems and stateless EMVCo QRIS gateways to IEEE-published
-              performance engineering.
-            </p>
-            <button
-              type="button"
-              onClick={scrollToWork}
-              className="mt-4 inline-flex items-center gap-1.5 font-mono-tech text-xs font-medium text-[var(--accent-bright)] underline decoration-[var(--accent-line)] underline-offset-4 transition-colors hover:decoration-[var(--accent-bright)]"
-            >
-              <span>Explore Selected Work</span>
-              <ArrowDown className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          ) : (
+            <>
+              {/* ACT 1: Battō — Unsheathed Blade & Systems Discipline */}
+              <div
+                className={`absolute bottom-14 left-5 right-5 max-w-lg transition-all ease-out md:bottom-18 md:left-10 ${
+                  isAct1Visible
+                    ? "translate-y-0 opacity-100 duration-300 delay-150"
+                    : "pointer-events-none translate-y-3 opacity-0 duration-150"
+                }`}
+              >
+                <div className="font-mono-tech text-[11px] text-[var(--accent-bright)]">
+                  {heroCopy.act1.eyebrow}
+                </div>
+                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] md:text-4xl">
+                  {heroCopy.act1.headline}
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {heroCopy.act1.body}
+                </p>
+              </div>
+
+              {/* ACT 2: Zanshin — Measured Execution */}
+              <div
+                className={`absolute bottom-14 left-5 right-5 max-w-lg transition-all ease-out md:bottom-18 md:left-10 ${
+                  isAct2Visible
+                    ? "translate-y-0 opacity-100 duration-300 delay-150"
+                    : "pointer-events-none translate-y-3 opacity-0 duration-150"
+                }`}
+              >
+                <div className="font-mono-tech text-[11px] text-[var(--accent-bright)]">
+                  {heroCopy.act2.eyebrow}
+                </div>
+                <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight text-[var(--ink-primary)] md:text-4xl">
+                  {heroCopy.act2.headline}
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  {heroCopy.act2.body}
+                </p>
+                <button
+                  type="button"
+                  tabIndex={isAct2Visible ? 0 : -1}
+                  onClick={scrollToWork}
+                  className="mt-4 inline-flex items-center gap-1.5 font-mono-tech text-xs font-medium text-[var(--accent-bright)] underline decoration-[var(--accent-line)] underline-offset-4 transition-colors hover:decoration-[var(--accent-bright)]"
+                >
+                  <span>{heroCopy.act2.cta}</span>
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Bottom Scrubber Instrument Bar */}
@@ -1323,25 +1503,23 @@ export function ScrollTelemetryHero() {
                 ref={frameReadoutRef}
                 className="font-mono-tech text-[11px] text-[var(--ink-secondary)]"
               >
-                KATANA.SEQ 000 / 120
+                {heroCopy.scrubber.sequencePrefix} 000 / {heroCopy.scrubber.totalFrames}
               </span>
 
               {!reducedMotion && (
                 <div
                   className="hidden items-center gap-1 sm:flex"
                   role="group"
-                  aria-label="Jump to sequence chapter"
+                  aria-label={heroCopy.scrubber.chapterGroupAriaLabel}
                 >
-                  {[
-                    { idx: 0, label: "00", frac: 0.0 },
-                    { idx: 1, label: "01", frac: 0.52 },
-                    { idx: 2, label: "02", frac: 0.82 },
-                  ].map((step) => (
+                  {heroCopy.scrubber.chapters.map((step) => (
                     <button
                       key={step.label}
                       type="button"
+                      aria-label={`Jump to chapter ${step.label}: ${step.title}`}
+                      aria-pressed={activeAct === step.idx}
                       onClick={() => scrollToAct(step.frac)}
-                      className={`rounded border px-2 py-0.5 font-mono-tech text-[11px] transition-colors ${
+                      className={`rounded-[4px] border px-2 py-0.5 font-mono-tech text-[11px] transition-colors ${
                         activeAct === step.idx
                           ? "border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent-bright)]"
                           : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -1366,10 +1544,14 @@ export function ScrollTelemetryHero() {
             <button
               type="button"
               onClick={scrollToWork}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono-tech text-[11px] text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-bright)]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-1 py-0.5 font-mono-tech text-[11px] text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-bright)]"
             >
-              <span>{activeAct === 0 ? "Scroll or Skip" : "Skip to Work"}</span>
-              <ArrowDown className="h-3 w-3 text-[var(--accent-bright)]" />
+              <span>
+                {activeAct === 0
+                  ? heroCopy.scrubber.skipAtStart
+                  : heroCopy.scrubber.skipActive}
+              </span>
+              <ArrowDown className="h-3 w-3 text-[var(--accent-bright)]" aria-hidden="true" />
             </button>
           </div>
         </div>

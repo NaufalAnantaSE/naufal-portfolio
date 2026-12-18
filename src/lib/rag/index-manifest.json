@@ -1,0 +1,95 @@
+{
+  "formatVersion": 1,
+  "magic": "KBRAG001",
+  "builtAt": "2026-12-18T13:06:43Z",
+  "mode": "hybrid",
+  "embeddingModel": "gemini-embedding-001",
+  "embeddingDim": 768,
+  "docCount": 8,
+  "chunkCount": 22,
+  "vocabSize": 2217,
+  "avgDocLen": 333.54544,
+  "indexSizeBytes": 143781,
+  "documents": [
+    {
+      "id": "profile-naufal-ananta",
+      "title": "Naufal Ananta — Engineering Profile, Education & CV",
+      "category": "profile",
+      "sourceLabel": "Portfolio & CV · naufalananta.software",
+      "sourceUrl": "https://www.naufalananta.software",
+      "updatedAt": "2026-12-18",
+      "priority": 1.2,
+      "chunkCount": 4
+    },
+    {
+      "id": "experience-ardata-intern",
+      "title": "PT Ardata Digital Asia — Web Developer Intern (Eduline)",
+      "category": "experience",
+      "sourceLabel": "Career Experience · LinkedIn & CV",
+      "sourceUrl": "https://www.linkedin.com/in/naufal-ananta04/",
+      "updatedAt": "2026-12-18",
+      "priority": 1.0,
+      "chunkCount": 2
+    },
+    {
+      "id": "project-londri-pos",
+      "title": "Londri Management System — 3-App Transactional POS & Accrual Ledger",
+      "category": "project",
+      "sourceLabel": "Londri POS · GitHub & Live Demo",
+      "sourceUrl": "https://github.com/NaufalAnantaSE/londri-fe-admn",
+      "updatedAt": "2026-12-18",
+      "priority": 1.2,
+      "chunkCount": 3
+    },
+    {
+      "id": "project-rest-vs-grpc",
+      "title": "REST vs gRPC Microservice Benchmark (IEEE Xplore #11804203)",
+      "category": "project",
+      "sourceLabel": "IEEE Xplore #11804203 · GitHub",
+      "sourceUrl": "https://ieeexplore.ieee.org/abstract/document/11804203",
+      "updatedAt": "2026-12-18",
+      "priority": 1.2,
+      "chunkCount": 3
+    },
+    {
+      "id": "project-qris-emvco",
+      "title": "Dynamic QRIS EMVCo Payment Gateway (CRC16-CCITT & TLV)",
+      "category": "project",
+      "sourceLabel": "Dynamic QRIS Gateway · GitHub",
+      "sourceUrl": "https://github.com/NaufalAnantaSE/dynamic-qirs-generator",
+      "updatedAt": "2026-12-18",
+      "priority": 1.2,
+      "chunkCount": 2
+    },
+    {
+      "id": "projects-additional-systems",
+      "title": "Additional Engineering Systems: Twilight Forge Portfolio, BLACKBOX Coding Game & Hanggar System",
+      "category": "architecture",
+      "sourceLabel": "GitHub Portfolio & Secondary Systems",
+      "sourceUrl": "https://github.com/NaufalAnantaSE/naufal-portfolio",
+      "updatedAt": "2026-12-18",
+      "priority": 1.0,
+      "chunkCount": 3
+    },
+    {
+      "id": "skills-engineering-philosophy",
+      "title": "Technical Stack, Engineering Philosophy & Agentic Workflows",
+      "category": "skills",
+      "sourceLabel": "Technical Capabilities · Portfolio",
+      "sourceUrl": "https://www.naufalananta.software/#stack",
+      "updatedAt": "2026-12-18",
+      "priority": 1.0,
+      "chunkCount": 2
+    },
+    {
+      "id": "recruiter-faq-bilingual",
+      "title": "Recruiter & Technical Interview FAQ (English & Bahasa Indonesia)",
+      "category": "faq",
+      "sourceLabel": "Recruiter FAQ · naufalananta.software",
+      "sourceUrl": "https://www.naufalananta.software/#contact",
+      "updatedAt": "2026-12-18",
+      "priority": 1.0,
+      "chunkCount": 3
+    }
+  ]
+}

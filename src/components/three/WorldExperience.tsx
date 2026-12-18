@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
@@ -16,8 +23,24 @@ import {
   Trophy,
   Flame,
   Zap,
-  BookOpen,
+  Layers,
 } from "lucide-react";
+
+function subscribeReducedMotion(cb: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+
+function getReducedMotionSnapshot() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
 
 /* ============================================================
    WEBGL DETECTION
@@ -179,21 +202,11 @@ function formatLapTime(ms: number): string {
 ============================================================ */
 const textureCache = new Map<string, THREE.CanvasTexture>();
 
-function roundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+function disposeTextureCache() {
+  for (const tex of textureCache.values()) {
+    tex.dispose();
+  }
+  textureCache.clear();
 }
 
 function getLabelTexture(lm: LandmarkData): THREE.CanvasTexture {
@@ -209,7 +222,8 @@ function getLabelTexture(lm: LandmarkData): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d")!;
   ctx.clearRect(0, 0, W, H);
 
-  roundedRect(ctx, 12, 12, W - 24, H - 24, 18);
+  ctx.beginPath();
+  ctx.rect(12, 12, W - 24, H - 24);
   ctx.fillStyle = "rgba(12, 13, 16, 0.96)";
   ctx.fill();
   ctx.lineWidth = 2;
@@ -560,6 +574,14 @@ function MergedCircuit({
     return { roadGeo: rGeo, curbGeo: cGeo, lineGeo: lGeo, checkpoints: cps };
   }, [spline]);
 
+  useEffect(() => {
+    return () => {
+      roadGeo.dispose();
+      curbGeo.dispose();
+      lineGeo.dispose();
+    };
+  }, [roadGeo, curbGeo, lineGeo]);
+
   const finishCp = checkpoints[0];
 
   return (
@@ -730,6 +752,26 @@ function RealSkylineModel({
   const paintMatsRef = useRef<THREE.MeshPhysicalMaterial[]>([]);
 
   useEffect(() => {
+    let cancelled = false;
+    let activeGroup: THREE.Group | null = null;
+    const createdMaterials: THREE.Material[] = [];
+
+    const disposeGroup = (grp: THREE.Group | null) => {
+      if (!grp) return;
+      grp.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          (child as THREE.Mesh).geometry?.dispose();
+        }
+      });
+    };
+
+    const disposeMaterials = () => {
+      for (const m of createdMaterials) {
+        m.dispose();
+      }
+      createdMaterials.length = 0;
+    };
+
     const loader = new OBJLoader();
     loader.load(
       "/nissan-skyline.obj",
@@ -792,6 +834,16 @@ function RealSkylineModel({
         });
         brakeMats.push(taillightMat);
 
+        createdMaterials.push(
+          bodyPaint,
+          darkGlass,
+          clearLens,
+          carbonTrim,
+          chromeMat,
+          headlightMat,
+          taillightMat
+        );
+
         const mapMaterial = (rawMat: THREE.Material): THREE.Material => {
           const n = (rawMat.name || "").toLowerCase();
           if (n.includes("skyline") || n.includes("blue")) return bodyPaint;
@@ -820,9 +872,22 @@ function RealSkylineModel({
               }
               cleanGroup.add(cloned);
             }
+            mesh.geometry?.dispose();
+            if (Array.isArray(mesh.material)) {
+              mesh.material.forEach((m) => m.dispose());
+            } else {
+              mesh.material?.dispose();
+            }
           }
         });
 
+        if (cancelled) {
+          disposeGroup(cleanGroup);
+          disposeMaterials();
+          return;
+        }
+
+        activeGroup = cleanGroup;
         paintMatsRef.current = paintMats;
         brakeMatsRef.current = brakeMats;
         cleanGroup.scale.set(0.95, 0.95, 0.95);
@@ -832,6 +897,14 @@ function RealSkylineModel({
       undefined,
       (err) => console.warn("OBJ load failed:", err)
     );
+
+    return () => {
+      cancelled = true;
+      disposeGroup(activeGroup);
+      disposeMaterials();
+      paintMatsRef.current = [];
+      brakeMatsRef.current = [];
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -911,9 +984,11 @@ function Wheel({
 function LandmarkBillboard({
   landmark,
   isNearby,
+  reducedMotion,
 }: {
   landmark: LandmarkData;
   isNearby: boolean;
+  reducedMotion: boolean;
 }) {
   const labelTex = useMemo(() => getLabelTexture(landmark), [landmark]);
   const ringRef = useRef<THREE.Mesh>(null);
@@ -925,7 +1000,7 @@ function LandmarkBillboard({
   }, [landmark]);
 
   useFrame((_, delta) => {
-    if (ringRef.current) {
+    if (ringRef.current && !reducedMotion) {
       ringRef.current.rotation.z += delta * (isNearby ? 1.8 : 0.45);
     }
   });
@@ -1009,12 +1084,14 @@ function World({
   mobileControls,
   resetSignal,
   paintColor,
+  reducedMotion,
 }: {
   onActiveLandmark: (landmark: LandmarkData | null) => void;
   activeLandmarkId: string | null;
   mobileControls: MobileControls;
   resetSignal: number;
   paintColor: string;
+  reducedMotion: boolean;
 }) {
   const camera = useThree((s) => s.camera);
   const trackSpline = useMemo(() => createTrackSpline(), []);
@@ -1082,6 +1159,12 @@ function World({
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 200);
     return g;
   }, [TOTAL_SKID_QUADS]);
+
+  useEffect(() => {
+    return () => {
+      skidGeo.dispose();
+    };
+  }, [skidGeo]);
 
   const skidState = useRef({
     cursor: 0,
@@ -1228,9 +1311,7 @@ function World({
     if (cpEl) cpEl.textContent = "START";
   }, []);
 
-  useEffect(() => {
-    if (resetSignal > 0) resetCarToGrid();
-  }, [resetSignal, resetCarToGrid]);
+  const lastResetSignalRef = useRef(resetSignal);
 
   const orbitAngle = useRef(0);
   const isDragging = useRef(false);
@@ -1267,6 +1348,7 @@ function World({
   const sunTarget = useMemo(() => new THREE.Object3D(), []);
 
   useEffect(() => {
+    const activeKeys = keys.current;
     if (sunRef.current) sunRef.current.target = sunTarget;
     const down = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
@@ -1284,14 +1366,18 @@ function World({
           document.querySelector(target.href)?.scrollIntoView({ behavior: "smooth" });
         }
       }
-      keys.current.add(k);
+      activeKeys.add(k);
     };
-    const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
+    const up = (e: KeyboardEvent) => activeKeys.delete(e.key.toLowerCase());
+    const clearKeys = () => activeKeys.clear();
     window.addEventListener("keydown", down, { passive: false });
     window.addEventListener("keyup", up);
+    window.addEventListener("blur", clearKeys);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clearKeys);
+      activeKeys.clear();
     };
   }, [sunTarget, resetCarToGrid]);
 
@@ -1331,6 +1417,10 @@ function World({
   );
 
   useFrame((state, rawDelta) => {
+    if (resetSignal !== lastResetSignalRef.current) {
+      lastResetSignalRef.current = resetSignal;
+      resetCarToGrid();
+    }
     const frameDelta = Math.min(rawDelta, 0.05);
     const p = phys.current;
 
@@ -1928,6 +2018,7 @@ function World({
           key={lm.id}
           landmark={lm}
           isNearby={activeLandmarkId === lm.id}
+          reducedMotion={reducedMotion}
         />
       ))}
 
@@ -1990,9 +2081,11 @@ function World({
 ============================================================ */
 function WorldHero({
   isInView,
+  reducedMotion,
   onSwitchToReader,
 }: {
   isInView: boolean;
+  reducedMotion: boolean;
   onSwitchToReader?: () => void;
 }) {
   const [activeLandmark, setActiveLandmark] = useState<LandmarkData | null>(null);
@@ -2006,6 +2099,12 @@ function WorldHero({
     handbrake: false,
     boost: false,
   });
+
+  useEffect(() => {
+    return () => {
+      disposeTextureCache();
+    };
+  }, []);
 
   const handleTouch = useCallback((key: keyof MobileControls, val: boolean) => {
     setMobileControls((prev) => ({ ...prev, [key]: val }));
@@ -2027,13 +2126,14 @@ function WorldHero({
           mobileControls={mobileControls}
           resetSignal={resetSignal}
           paintColor={PAINT_SWATCHES[paintIdx].hex}
+          reducedMotion={reducedMotion}
         />
       </Canvas>
 
       {/* Top Monochrome HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-16 z-20 mx-auto flex max-w-6xl flex-col items-stretch gap-2 px-3 pt-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:px-6 sm:pt-3 md:top-20 md:px-8">
         {/* Left Identity Plaque */}
-        <div className="hud-glass pointer-events-auto w-full rounded-xl p-3 sm:max-w-[290px] md:max-w-xs md:p-4">
+        <div className="hud-glass pointer-events-auto w-full p-3 sm:max-w-[296px] md:max-w-xs md:p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
               GT-R R34 Circuit
@@ -2042,14 +2142,16 @@ function WorldHero({
               <button
                 type="button"
                 onClick={onSwitchToReader}
-                className="font-mono-tech inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-white/[0.04] px-2 py-0.5 text-[10px] text-[var(--ink-secondary)] transition-colors hover:bg-white/[0.1] hover:text-white"
+                title="Back to Editorial Scrollytelling (Esc)"
+                aria-label="Back to Editorial Scrollytelling"
+                className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-strong)] bg-[var(--surface-1)] px-2 py-0.5 text-[10px] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent-bright)]"
               >
-                <BookOpen className="h-2.5 w-2.5" />
-                <span>Reader Mode</span>
+                <Layers className="h-2.5 w-2.5 text-[var(--accent-bright)]" />
+                <span>Scrollytelling</span>
               </button>
             )}
           </div>
-          <h1 className="mt-1.5 text-base font-semibold leading-tight tracking-tight text-white sm:text-lg">
+          <h1 className="font-display mt-1.5 text-base font-semibold leading-tight tracking-tight text-white sm:text-lg">
             Naufal Ananta, S.Kom.
           </h1>
           <p className="mt-0.5 text-[11px] text-[var(--ink-secondary)] sm:text-xs">
@@ -2064,10 +2166,11 @@ function WorldHero({
                   type="button"
                   title={sw.name}
                   aria-label={`Paint: ${sw.name}`}
+                  aria-pressed={paintIdx === idx}
                   onClick={() => setPaintIdx(idx)}
-                  className={`h-3.5 w-3.5 rounded-full border transition-transform ${
+                  className={`h-3.5 w-3.5 rounded-[4px] border transition-transform ${
                     paintIdx === idx
-                      ? "scale-115 border-white ring-2 ring-white/25"
+                      ? "scale-110 border-[var(--accent-bright)]"
                       : "border-white/25 opacity-70 hover:opacity-100"
                   }`}
                   style={{ backgroundColor: sw.hex }}
@@ -2080,14 +2183,14 @@ function WorldHero({
                 type="button"
                 onClick={() => setResetSignal((n) => n + 1)}
                 title="Reset car to Start Grid (R)"
-                className="font-mono-tech inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-white/[0.04] px-2 py-1 text-[10px] text-[var(--ink-secondary)] transition-colors hover:bg-white/[0.1] hover:text-white"
+                className="font-mono-tech inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-white/[0.04] px-2 py-1 text-[10px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>Reset</span>
               </button>
               <a
-                href="#about"
-                className="font-mono-tech inline-flex items-center gap-0.5 rounded-lg bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0b0c0e] transition-colors hover:bg-zinc-200"
+                href="#work"
+                className="font-mono-tech inline-flex items-center gap-0.5 rounded-[4px] bg-[var(--ink-primary)] px-2.5 py-1 text-[10px] font-semibold text-[var(--paper)] transition-colors hover:bg-white"
               >
                 <span>Portfolio</span>
                 <ChevronDown className="h-3 w-3" />
@@ -2097,7 +2200,7 @@ function WorldHero({
         </div>
 
         {/* Right Telemetry Cluster */}
-        <div className="hud-glass flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 sm:w-auto sm:flex-col sm:items-stretch sm:gap-2 sm:p-3.5 sm:text-right">
+        <div className="hud-glass flex w-full items-center justify-between gap-3 px-3.5 py-2 sm:w-auto sm:flex-col sm:items-stretch sm:gap-2 sm:p-3.5 sm:text-right">
           <div className="flex items-center gap-3 sm:justify-end sm:gap-4">
             <div>
               <div className="font-mono-tech flex items-center gap-1 text-[9px] uppercase tracking-wider text-[var(--ink-muted)] sm:justify-end sm:text-[10px]">
@@ -2145,12 +2248,12 @@ function WorldHero({
         </div>
       </div>
 
-      {/* Live Drift Combo Pill */}
+      {/* Live Drift Combo Strip */}
       <div className="pointer-events-none absolute inset-x-0 top-56 z-20 flex justify-center sm:top-44 md:top-24">
         <div
           id="hud-drift-live"
           style={{ opacity: 0 }}
-          className="font-mono-tech rounded-full border border-white/20 bg-[#111215]/85 px-4 py-1 text-xs font-semibold tracking-wider text-white backdrop-blur-md transition-opacity duration-200"
+          className="font-mono-tech rounded-[4px] border border-[var(--accent-line)] bg-[var(--paper)]/90 px-4 py-1 text-xs font-semibold tracking-wider text-[var(--accent-bright)] backdrop-blur-md transition-opacity duration-150"
         >
           DRIFT +0
         </div>
@@ -2158,21 +2261,21 @@ function WorldHero({
 
       {/* Desktop Bottom-Right Digital Tachometer */}
       <div className="pointer-events-none absolute bottom-6 right-8 z-20 hidden items-end gap-4 md:flex">
-        <div className="hud-glass rounded-xl px-4 py-3 text-right">
+        <div className="hud-glass px-4 py-3 text-right">
           <div className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-            WASD / ARROWS &middot; [SPACE] DRIFT &middot; [SHIFT] BOOST &middot; [R] RESET
+            WASD / ARROWS &middot; [SPACE] DRIFT &middot; [SHIFT] BOOST &middot; [R] RESET &middot; [ESC] EXIT
           </div>
           <div className="mt-2 flex items-center justify-end gap-3">
             <div className="w-28">
               <div className="font-mono-tech mb-1 flex items-center justify-between text-[9px] uppercase text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1">
-                  <Zap className="h-2.5 w-2.5" /> TURBO
+                  <Zap className="h-2.5 w-2.5 text-[var(--accent-bright)]" /> TURBO
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div className="h-1.5 w-full overflow-hidden bg-white/10">
                 <div
                   id="hud-boost-bar"
-                  className="h-full bg-white transition-[width] duration-75"
+                  className="h-full bg-[var(--accent-bright)] transition-[width] duration-75"
                   style={{ width: "100%" }}
                 />
               </div>
@@ -2180,7 +2283,7 @@ function WorldHero({
 
             <div className="h-8 w-px bg-[var(--border-subtle)]" />
 
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-white/[0.04]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border-strong)] bg-white/[0.04]">
               <span id="hud-gear-val" className="font-mono-tech text-base font-semibold text-white">
                 N
               </span>
@@ -2198,22 +2301,24 @@ function WorldHero({
 
       {/* Pit-Bay Proximity Card */}
       {activeLandmark && (
-        <div className="hud-glass absolute inset-x-4 bottom-24 z-30 mx-auto max-w-sm rounded-xl p-4 shadow-2xl md:bottom-6 md:left-8 md:right-auto md:mx-0 md:w-88">
+        <div className="hud-glass absolute inset-x-4 bottom-24 z-30 mx-auto max-w-sm p-4 md:bottom-6 md:left-8 md:right-auto md:mx-0 md:w-88">
           <div className="flex items-center justify-between">
-            <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[var(--accent-bright)]">
               PIT BAY {activeLandmark.index} &middot; {activeLandmark.label}
             </span>
-            <span className="font-mono-tech rounded border border-[var(--border-subtle)] bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-[var(--ink-secondary)]">
+            <span className="font-mono-tech rounded-[4px] border border-[var(--border-subtle)] bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-[var(--ink-secondary)]">
               [ENTER]
             </span>
           </div>
-          <h3 className="mt-1.5 text-base font-semibold text-white">{activeLandmark.title}</h3>
+          <h3 className="font-display mt-1.5 text-base font-semibold text-white">
+            {activeLandmark.title}
+          </h3>
           <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
             {activeLandmark.description}
           </p>
           <a
             href={activeLandmark.href}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0b0c0e] transition-colors hover:bg-zinc-200"
+            className="btn-primary mt-3 w-full px-4 py-2 text-xs"
           >
             <span>Open Section</span>
             <span aria-hidden="true">&rarr;</span>
@@ -2230,7 +2335,7 @@ function WorldHero({
             onPointerUp={() => handleTouch("left", false)}
             onPointerCancel={() => handleTouch("left", false)}
             onPointerLeave={() => handleTouch("left", false)}
-            className="hud-glass flex h-14 w-14 items-center justify-center rounded-xl active:bg-white/20"
+            className="hud-glass flex h-14 w-14 items-center justify-center rounded-[6px] active:bg-white/20"
             aria-label="Steer Left"
           >
             <ArrowLeft className="h-6 w-6 text-white" />
@@ -2241,7 +2346,7 @@ function WorldHero({
             onPointerUp={() => handleTouch("right", false)}
             onPointerCancel={() => handleTouch("right", false)}
             onPointerLeave={() => handleTouch("right", false)}
-            className="hud-glass flex h-14 w-14 items-center justify-center rounded-xl active:bg-white/20"
+            className="hud-glass flex h-14 w-14 items-center justify-center rounded-[6px] active:bg-white/20"
             aria-label="Steer Right"
           >
             <ArrowRight className="h-6 w-6 text-white" />
@@ -2256,7 +2361,7 @@ function WorldHero({
               onPointerUp={() => handleTouch("boost", false)}
               onPointerCancel={() => handleTouch("boost", false)}
               onPointerLeave={() => handleTouch("boost", false)}
-              className="hud-glass font-mono-tech flex h-10 items-center justify-center rounded-xl px-3 text-[10px] font-semibold tracking-wider text-white active:bg-white/20"
+              className="hud-glass font-mono-tech flex h-10 items-center justify-center rounded-[6px] px-3 text-[10px] font-semibold tracking-wider text-white active:bg-white/20"
               aria-label="Turbo Boost"
             >
               NITRO
@@ -2267,7 +2372,7 @@ function WorldHero({
               onPointerUp={() => handleTouch("handbrake", false)}
               onPointerCancel={() => handleTouch("handbrake", false)}
               onPointerLeave={() => handleTouch("handbrake", false)}
-              className="hud-glass font-mono-tech flex h-12 items-center justify-center rounded-xl px-3 text-[10px] font-semibold tracking-wider text-white active:bg-white/20"
+              className="hud-glass font-mono-tech flex h-12 items-center justify-center rounded-[6px] px-3 text-[10px] font-semibold tracking-wider text-white active:bg-white/20"
               aria-label="Handbrake Drift"
             >
               DRIFT
@@ -2280,7 +2385,7 @@ function WorldHero({
             onPointerUp={() => handleTouch("brake", false)}
             onPointerCancel={() => handleTouch("brake", false)}
             onPointerLeave={() => handleTouch("brake", false)}
-            className="hud-glass flex h-14 w-13 items-center justify-center rounded-xl active:bg-white/20"
+            className="hud-glass flex h-14 w-13 items-center justify-center rounded-[6px] active:bg-white/20"
             aria-label="Brake or Reverse"
           >
             <ArrowDown className="h-5 w-5 text-zinc-300" />
@@ -2291,7 +2396,7 @@ function WorldHero({
             onPointerUp={() => handleTouch("gas", false)}
             onPointerCancel={() => handleTouch("gas", false)}
             onPointerLeave={() => handleTouch("gas", false)}
-            className="flex h-16 w-14 items-center justify-center rounded-xl bg-white text-[#0b0c0e] shadow-lg active:bg-zinc-200"
+            className="flex h-16 w-14 items-center justify-center rounded-[6px] bg-[var(--ink-primary)] text-[var(--paper)] active:bg-zinc-200"
             aria-label="Accelerate"
           >
             <ArrowUp className="h-6 w-6" />
@@ -2303,29 +2408,65 @@ function WorldHero({
 }
 
 /* ============================================================
-   STATIC EDITORIAL FALLBACK
+   STATIC EDITORIAL FALLBACK & REDUCED-MOTION GATE
 ============================================================ */
-function StaticFallback() {
+function StaticFallback({
+  reason,
+  onSwitchToReader,
+  onOptIn3D,
+}: {
+  reason: "webgl" | "reduced-motion";
+  onSwitchToReader?: () => void;
+  onOptIn3D?: () => void;
+}) {
   return (
-    <div className="flex h-full flex-col justify-center bg-[var(--paper)] px-6 md:px-10">
+    <div className="flex h-full flex-col justify-center bg-[var(--paper)] px-5 pt-[60px] md:px-10">
       <div className="mx-auto w-full max-w-5xl">
-        <span className="eyebrow">Software Engineer &middot; Purwokerto, Indonesia</span>
-        <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-tight text-white md:text-6xl">
+        <span className="font-mono-tech text-[11px] uppercase tracking-[0.12em] text-[var(--accent-bright)]">
+          {reason === "reduced-motion"
+            ? "REDUCED MOTION DETECTED · 3D CIRCUIT PAUSED"
+            : "WEBGL UNAVAILABLE · EDITORIAL MODE"}
+        </span>
+        <h1 className="font-display mt-3 max-w-3xl text-3xl font-semibold leading-[1.06] tracking-tight text-[var(--ink-primary)] md:text-5xl">
           Naufal Ananta, S.Kom.
         </h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)] md:text-lg">
-          IEEE Xplore published Software Engineer building reliable backend APIs, multi-role
-          transactional systems, and containerized microservices.
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)] md:text-base">
+          {reason === "reduced-motion"
+            ? "Your system prefers reduced motion, so continuous 3D camera motion is paused by default. Return to the editorial monograph or launch the interactive GT-R R34 circuit manually."
+            : "Hardware WebGL context is unavailable in this browser session. Return to the editorial monograph or jump directly to any section below."}
         </p>
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {onSwitchToReader && (
+            <button
+              type="button"
+              onClick={onSwitchToReader}
+              className="btn-primary px-4 py-2.5 text-xs"
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>Back to Scrollytelling</span>
+            </button>
+          )}
+          {reason === "reduced-motion" && onOptIn3D && (
+            <button
+              type="button"
+              onClick={onOptIn3D}
+              className="btn-secondary px-4 py-2.5 text-xs"
+            >
+              <span>Launch 3D Circuit Anyway</span>
+            </button>
+          )}
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {landmarks.map((lm) => (
             <a
               key={lm.id}
               href={lm.href}
-              className="panel group rounded-xl p-4 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+              className="glass-plate group p-4 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
             >
               <span className="font-mono-tech text-[10px] text-[var(--ink-muted)]">{lm.index}</span>
-              <div className="mt-1 text-sm font-medium text-white">{lm.title}</div>
+              <div className="mt-1 text-sm font-medium text-[var(--ink-primary)]">{lm.title}</div>
             </a>
           ))}
         </div>
@@ -2335,7 +2476,7 @@ function StaticFallback() {
 }
 
 /* ============================================================
-   EXPORT WITH VIEWPORT AUTO-PAUSE OBSERVER
+   EXPORT WITH VIEWPORT AUTO-PAUSE, REDUCED MOTION & ESC EXIT
 ============================================================ */
 export function WorldExperience({
   onSwitchToReader,
@@ -2346,6 +2487,13 @@ export function WorldExperience({
   const [mounted, setMounted] = useState(false);
   const [supported, setSupported] = useState(false);
   const [isInView, setIsInView] = useState(true);
+  const [reducedMotionOptIn, setReducedMotionOptIn] = useState(false);
+
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -2354,6 +2502,18 @@ export function WorldExperience({
     }, 30);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!onSwitchToReader) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onSwitchToReader();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onSwitchToReader]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -2368,18 +2528,31 @@ export function WorldExperience({
     return () => obs.disconnect();
   }, []);
 
+  const showReducedGate = reducedMotion && !reducedMotionOptIn;
+
   return (
     <section
       ref={sectionRef}
       id="top"
+      aria-label="Interactive 3D GT-R R34 Circuit"
       className="relative h-[100dvh] min-h-[600px] w-full overflow-hidden bg-[var(--paper)]"
     >
       {!mounted ? (
         <div className="absolute inset-0 bg-[var(--paper)]" />
-      ) : supported ? (
-        <WorldHero isInView={isInView} onSwitchToReader={onSwitchToReader} />
+      ) : !supported ? (
+        <StaticFallback reason="webgl" onSwitchToReader={onSwitchToReader} />
+      ) : showReducedGate ? (
+        <StaticFallback
+          reason="reduced-motion"
+          onSwitchToReader={onSwitchToReader}
+          onOptIn3D={() => setReducedMotionOptIn(true)}
+        />
       ) : (
-        <StaticFallback />
+        <WorldHero
+          isInView={isInView}
+          reducedMotion={reducedMotion}
+          onSwitchToReader={onSwitchToReader}
+        />
       )}
     </section>
   );

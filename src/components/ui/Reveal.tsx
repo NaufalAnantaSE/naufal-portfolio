@@ -1,7 +1,9 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useRef, useSyncExternalStore } from "react";
 import { motion, useInView } from "framer-motion";
+
+const emptySubscribe = () => () => {};
 
 type RevealProps = {
   children: ReactNode;
@@ -20,11 +22,11 @@ export function Reveal({
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once, amount: "some" });
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Keep opacity: 1 in SSR HTML so crawlers never see hidden blocks; animate gently after hydration.
   return (

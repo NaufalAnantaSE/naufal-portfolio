@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Naufal Ananta, S.Kom. — Backend & Full-Stack Software Engineer";
+export const alt =
+  "Naufal Ananta, S.Kom. — Backend & Full-Stack Systems Engineer (NestJS, TypeScript, PostgreSQL, gRPC)";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -60,7 +61,7 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              fontSize: 92,
+              fontSize: 88,
               fontWeight: 700,
               letterSpacing: -3,
               lineHeight: 1.0,
@@ -72,20 +73,31 @@ export default function Image() {
           <div
             style={{
               fontSize: 28,
-              color: "#a1a1aa",
-              marginTop: 22,
-              lineHeight: 1.4,
-              maxWidth: 880,
+              fontWeight: 600,
+              color: "#f5f5f7",
+              marginTop: 18,
+              lineHeight: 1.25,
             }}
           >
-            Backend &amp; Full-Stack Software Engineer — transactional systems, EMVCo payment
-            gateways, and benchmarked NestJS microservices.
+            Backend &amp; Full-Stack Systems Engineer
+          </div>
+          <div
+            style={{
+              fontSize: 22,
+              color: "#a1a1aa",
+              marginTop: 10,
+              lineHeight: 1.45,
+              maxWidth: 920,
+            }}
+          >
+            NestJS, TypeScript, PostgreSQL, and gRPC — shipping 3-app transactional POS ledgers,
+            stateless EMVCo QRIS gateways, and +45.9% peak gRPC research.
           </div>
           <div
             style={{
               width: 240,
               height: 3,
-              marginTop: 32,
+              marginTop: 28,
               background: "linear-gradient(90deg, #7c3aed 0%, #ea580c 55%, #facc15 100%)",
             }}
           />
@@ -98,11 +110,11 @@ export default function Image() {
             borderTop: "1px solid rgba(255,255,255,0.1)",
             paddingTop: 22,
             fontSize: 16,
-            color: "#71717a",
+            color: "#82828c",
             letterSpacing: 2,
           }}
         >
-          <div>NESTJS · EXPRESS · NEXT.JS · POSTGRESQL · DOCKER</div>
+          <div>NESTJS · TYPESCRIPT · POSTGRESQL · GRPC · NEXT.JS · DOCKER</div>
           <div style={{ color: "#a1a1aa" }}>PURWOKERTO, ID</div>
         </div>
       </div>

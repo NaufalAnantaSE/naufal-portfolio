@@ -1,0 +1,122 @@
+[
+  {
+    "id": "q01",
+    "lang": "en",
+    "query": "Give me a 30-second recruiter summary of Naufal Ananta's education, GPA, and engineering focus.",
+    "expected_doc_ids": ["profile-naufal-ananta", "recruiter-faq-bilingual"]
+  },
+  {
+    "id": "q02",
+    "lang": "en",
+    "query": "What did Naufal work on during his internship at PT Ardata Digital Asia and how did he fix the Eduline mobile crash?",
+    "expected_doc_ids": ["experience-ardata-intern"]
+  },
+  {
+    "id": "q03",
+    "lang": "en",
+    "query": "How does the Londri POS system separate cash vs accrual accounting and prevent floating-point drift?",
+    "expected_doc_ids": ["project-londri-pos"]
+  },
+  {
+    "id": "q04",
+    "lang": "en",
+    "query": "How does the Londri staff Android app prevent branch attendance spoofing using Capacitor?",
+    "expected_doc_ids": ["project-londri-pos"]
+  },
+  {
+    "id": "q05",
+    "lang": "en",
+    "query": "What were the key findings of Naufal's IEEE Xplore 11804203 REST vs gRPC benchmark on NestJS?",
+    "expected_doc_ids": ["project-rest-vs-grpc"]
+  },
+  {
+    "id": "q06",
+    "lang": "en",
+    "query": "Why did gRPC latency degrade at 100 KB payloads in the K6 benchmark on AWS EC2?",
+    "expected_doc_ids": ["project-rest-vs-grpc"]
+  },
+  {
+    "id": "q07",
+    "lang": "en",
+    "query": "How does the Dynamic QRIS EMVCo gateway compute CRC16-CCITT and mutate Tag 01 and Tag 54?",
+    "expected_doc_ids": ["project-qris-emvco"]
+  },
+  {
+    "id": "q08",
+    "lang": "en",
+    "query": "How does BLACKBOX coding-the-game enforce read-only SQLite WASM sandbox security?",
+    "expected_doc_ids": ["projects-additional-systems"]
+  },
+  {
+    "id": "q09",
+    "lang": "en",
+    "query": "What is the architecture behind the Twilight Forge portfolio and Forge Terminal Rust WASM RAG engine?",
+    "expected_doc_ids": ["projects-additional-systems"]
+  },
+  {
+    "id": "q10",
+    "lang": "en",
+    "query": "What is Naufal's primary backend tech stack, engineering philosophy, and AI agentic tooling?",
+    "expected_doc_ids": ["skills-engineering-philosophy"]
+  },
+  {
+    "id": "q11",
+    "lang": "id",
+    "query": "Siapa Naufal Ananta, lulusan universitas mana, dan berapa IPK serta nilai skripsinya?",
+    "expected_doc_ids": ["profile-naufal-ananta", "recruiter-faq-bilingual"]
+  },
+  {
+    "id": "q12",
+    "lang": "id",
+    "query": "Ceritakan pengalaman magang Naufal di PT Ardata Digital Asia pada platform Eduline.",
+    "expected_doc_ids": ["experience-ardata-intern"]
+  },
+  {
+    "id": "q13",
+    "lang": "id",
+    "query": "Bagaimana sistem Londri POS memisahkan laporan akrual, arus kas, dan saldo deposit membership?",
+    "expected_doc_ids": ["project-londri-pos"]
+  },
+  {
+    "id": "q14",
+    "lang": "id",
+    "query": "Apa hasil penelitian skripsi dan publikasi IEEE ICITISEE tentang perbandingan REST API vs gRPC di NestJS?",
+    "expected_doc_ids": ["project-rest-vs-grpc"]
+  },
+  {
+    "id": "q15",
+    "lang": "id",
+    "query": "Bagaimana cara kerja generator QRIS dinamis EMVCo dengan CRC16-CCITT dan mengapa dibuat generate-only?",
+    "expected_doc_ids": ["project-qris-emvco"]
+  },
+  {
+    "id": "q16",
+    "lang": "id",
+    "query": "Bagaimana arsitektur Sistem Pendataan Keluar Masuk Hanggar dengan PostgreSQL dan sinkronisasi Google Sheets?",
+    "expected_doc_ids": ["projects-additional-systems"]
+  },
+  {
+    "id": "q17",
+    "lang": "id",
+    "query": "Teknologi backend, database, Docker, dan observability apa saja yang dikuasai Naufal Ananta?",
+    "expected_doc_ids": ["skills-engineering-philosophy", "profile-naufal-ananta"]
+  },
+  {
+    "id": "q18",
+    "lang": "id",
+    "query": "Apakah Naufal tersedia untuk kerja full-time, kontrak, remote, atau relokasi, dan bagaimana cara menghubunginya?",
+    "expected_doc_ids": ["recruiter-faq-bilingual", "profile-naufal-ananta"]
+  },
+  {
+    "id": "q19",
+    "lang": "id",
+    "query": "Sertifikasi apa saja yang dimiliki Naufal dan berapa skor bahasa Inggris EPrT miliknya?",
+    "expected_doc_ids": ["profile-naufal-ananta", "recruiter-faq-bilingual"]
+  },
+  {
+    "id": "q20",
+    "lang": "id",
+    "query": "Bagaimana prinsip rekayasa perangkat lunak dan gaya kolaborasi tim Naufal dalam mengembangkan aplikasi produksi?",
+    "expected_doc_ids": ["skills-engineering-philosophy", "recruiter-faq-bilingual"]
+  }
+]
