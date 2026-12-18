@@ -3,6 +3,8 @@ const PROD_ALLOWED_ORIGINS = [
   "https://naufalananta.software",
   "https://naufalananta.cv",
   "https://www.naufalananta.cv",
+  "https://anantanaufal.tech",
+  "https://www.anantanaufal.tech",
 ] as const;
 
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
